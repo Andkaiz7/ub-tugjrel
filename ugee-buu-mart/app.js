@@ -96,6 +96,8 @@
   var endActs = [];
   var routes = [];
   var routed = false;
+  var gates = [];
+  var perks = {};
   var pickCb = null;
   var endRes = null;
   var current = null;
@@ -798,7 +800,14 @@
       if (seq === soloSeq && res[0]) playSolo(res[0], res[1]);
     });
   }
+  function gated(g, n) {
+    for (var i = 0; i < gates.length; i++) {
+      try { if (gates[i](g, n) === true) return true; } catch (e) { root.setTimeout(function () { throw e; }); }
+    }
+    return false;
+  }
   function playSolo(g, n) {
+    if (g && gated(g, n)) return Promise.resolve();
     var seq = ++soloSeq;
     var count = n != null ? validCount(n) : roundN;
     return loadAllSeen(g).then(function (seenIds) {
@@ -926,7 +935,7 @@
     var hadMul = C.comboMul(R.streak) > 1 && !R.miss && !R.shield;
     sfx('bad');
     R.miss = true;
-    R.lives = Math.max(0, R.lives - 1);
+    if (!(perks.noLifeLoss && R.mode === 'solo' && !R.noPowers)) R.lives = Math.max(0, R.lives - 1);
     if (hadMul) syncCombo(1, false, false);
     replay(b, 'bad');
     clearTimeout(b._bad);
@@ -1397,6 +1406,7 @@
         b.appendChild(av);
         if (multi) b.appendChild(checkBadge());
         b.appendChild(el('span', 'nm' + (/[^\s.,()]{11,}/.test(g.name) ? ' sm' : ''), g.name));
+        emit('card', b, g);
         b.addEventListener('click', function () {
           if (multi) togglePick(g, b);
           else onPick(g);
@@ -1766,6 +1776,7 @@
     list.textContent = '';
     var flashEl = null;
     for (var i = 0; i < SHOP.length; i++) {
+      if (typeof SHOP[i].when === 'function' && !SHOP[i].when()) continue;
       (function (spec) {
         var row = el('div', 'item');
         var ic = el('span', 'itIc');
@@ -2155,6 +2166,20 @@
     addShopItem: function (spec) { return addShopItem(spec); },
     shopCount: function (id) { return shopCount(id); },
     shopUse: function (id) { return shopTake(id); },
+    grant: function (id, qty) {
+      var q = Math.max(1, qty | 0);
+      if (!C.shopRegister(id)) return false;
+      shop = C.shopClean(shop);
+      shop.inv[id] = Math.min(99, (shop.inv[id] | 0) + q);
+      saveShop();
+      renderPowers();
+      if (shopOpen) renderShop();
+      return true;
+    },
+    addGate: function (fn) { if (typeof fn === 'function') gates.push(fn); },
+    setPerk: function (k, v) { perks[k] = v; if (started) renderHud(); },
+    perk: function (k) { return perks[k]; },
+    renderShop: function () { if (shopOpen) renderShop(); },
     openShop: function (id) { openShop(id); },
     buy: function (id) { return buy(id); },
     toast: function (s) { showToast(s); },
