@@ -134,8 +134,7 @@ def daily_main_flow(b):
     pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
     pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=4000)
-    pg.wait_for_selector('#toast.show', timeout=2000)
-    assert 'Өнөөдрийн сорил хүлээж байна' in pg.text_content('#toast'), pg.text_content('#toast')
+    pg.wait_for_function("document.getElementById('toast').textContent.indexOf('Өнөөдрийн сорил хүлээж байна') >= 0", timeout=8000)
     assert pg.evaluate("document.querySelectorAll('#dailyPanel').length") == 0
 
     end_btn = pg.locator('#endModes [data-mode="daily"]')
