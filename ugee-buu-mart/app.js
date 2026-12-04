@@ -1225,6 +1225,9 @@
     row.appendChild(av);
     row.appendChild(el('span', 'nm', o.me && !o.name ? t.me : name));
     row.appendChild(el('span', 'sc', String(o.score)));
+    var rowUid = o.id || (o.me ? userId : '');
+    if (rowUid) row.setAttribute('data-uid', rowUid);
+    emit('row', row, rowUid || '');
     if (!o.me) {
       row.type = 'button';
       row.setAttribute('aria-label', o.rank + '. ' + name + ', ' + o.score);
