@@ -1,0 +1,16 @@
+#socialBanner{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:min(100%,540px);min-height:32px;margin:0 0 8px;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(139,92,246,.28));border:1px solid rgba(34,211,238,.48);box-shadow:0 6px 18px rgba(3,3,20,.35),inset 0 1px 0 rgba(255,255,255,.18);color:var(--ink);font-weight:800;font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#socialBanner svg{width:15px;height:15px;flex:none;color:var(--cyan)}
+#socialChallengeResult{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(28,20,76,.88),rgba(13,10,44,.92));border:1px solid rgba(176,162,255,.32);box-shadow:0 12px 28px rgba(3,3,20,.38),inset 0 1px 0 rgba(255,255,255,.14);font-weight:800;font-size:15px;line-height:1.35;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#socialChallengeResult.social-res-win{border-color:rgba(52,211,153,.62);background:linear-gradient(180deg,rgba(16,185,129,.22),rgba(13,10,44,.92));color:#d1fae5}
+#socialChallengeResult.social-res-lose{border-color:rgba(251,113,133,.55);background:linear-gradient(180deg,rgba(244,63,94,.18),rgba(13,10,44,.92));color:#ffe4e6}
+#socialChallengeResult.social-res-draw{border-color:rgba(255,212,77,.55);background:linear-gradient(180deg,rgba(255,212,77,.18),rgba(13,10,44,.92));color:var(--g1)}
+.social-res-line{font-weight:900;font-size:15.5px}
+.social-act{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:0 16px}
+.social-act svg{width:18px;height:18px;flex:none}
+.social-challenge{border-color:rgba(34,211,238,.45);background:linear-gradient(180deg,rgba(34,211,238,.18),rgba(28,20,76,.88));color:#cffafe}
+.social-rematch{border-color:rgba(255,212,77,.5);background:linear-gradient(180deg,rgba(255,212,77,.2),rgba(28,20,76,.88));color:var(--g1)}
+.social-feed{border-color:rgba(236,72,153,.48);background:linear-gradient(180deg,rgba(236,72,153,.2),rgba(28,20,76,.88));color:#fce7f3}
+.social-act.busy{opacity:.68;pointer-events:none}
+@media (max-height:660px){#socialBanner{margin-bottom:4px;padding:4px 12px;font-size:12px;min-height:28px}}
+@media (prefers-reduced-motion:reduce){#socialBanner,#socialChallengeResult,.social-act{transition:none!important;animation:none!important}}
+@media (forced-colors:active){#socialBanner,#socialChallengeResult{border:1px solid ButtonBorder}}
