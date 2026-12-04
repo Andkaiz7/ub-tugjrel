@@ -888,6 +888,24 @@ def shop_flow(b):
     pg.context.close()
 
 
+def revive_once_flow(b):
+    pg, errors = new_page(b, {'width': 390, 'height': 844}, True)
+    wait_round(pg)
+    pg.evaluate("UBM.grant('heart', 1)")
+    for _ in range(3):
+        wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveGo')
+    pg.wait_for_function("document.getElementById('reviveDlg').hidden", timeout=3000)
+    assert st(pg)['lives'] == 3, st(pg)
+    for _ in range(3):
+        wrong_tap(pg)
+    pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
+    assert pg.is_hidden('#reviveDlg'), 'revive is offered once per round'
+    assert not errors, errors
+    pg.context.close()
+
+
 def sfx_flow(b):
     pg, errors = new_page(b, {'width': 390, 'height': 844}, True, extra=OSC_SPY)
     wait_round(pg)
@@ -997,6 +1015,7 @@ with sync_playwright() as p:
     skip_flow(browser)
     sfx_flow(browser)
     refill_flow(browser)
+    revive_once_flow(browser)
     shop_flow(browser)
     multi_flow(browser)
     shots(browser, {'width': 360, 'height': 640}, 'small')
