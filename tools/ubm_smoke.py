@@ -167,6 +167,8 @@ def main_flow(b):
     assert st(pg)['lives'] == 1
     wrong_tap(pg)
     assert st(pg)['lives'] == 0
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
     assert pg.is_hidden('#round') and pg.is_visible('#end')
     pg.wait_for_function("s => document.getElementById('endScore').textContent === String(s)", arg=score, timeout=3000)
@@ -317,6 +319,8 @@ def shots(b, viewport, name, query=''):
     pg.click('#pkX')
     for _ in range(3):
         wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
     pg.wait_for_selector('#retry:not([hidden])', timeout=5000)
     pg.wait_for_timeout(900)
@@ -378,6 +382,8 @@ def hung_storage(b):
     pg.wait_for_function("UBM.state().groupId === '%s' && UBM.state().screen === 'round'" % CHIP_PICK, timeout=2000)
     for _ in range(3):
         wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
     pg.wait_for_timeout(500)
     assert st(pg)['score'] == 0
@@ -398,6 +404,8 @@ def no_host(b):
     answer_line(pg)
     for _ in range(3):
         wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
     pg.wait_for_selector('#retry:not([hidden])', timeout=5000)
     assert pg.is_visible('#again') and pg.is_visible('#endQ')
@@ -620,6 +628,8 @@ def media_flow(b):
 
     for _ in range(3):
         wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    pg.click('#reviveNo')
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=5000)
     pg.wait_for_function("!UBM.music().playing", timeout=2000)
     assert not errors, errors
@@ -752,6 +762,132 @@ def refill_flow(b):
     pg.context.close()
 
 
+def shop_flow(b):
+    settle_mode = ['ok']
+
+    def setup(pg):
+        def handle_settle(route):
+            if route.request.method == 'OPTIONS':
+                route.fulfill(
+                    status=204,
+                    headers={
+                        'access-control-allow-origin': '*',
+                        'access-control-allow-methods': 'POST, OPTIONS',
+                        'access-control-allow-headers': 'content-type'
+                    }
+                )
+                return
+            if settle_mode[0] == 'abort':
+                route.abort()
+                return
+            route.fulfill(
+                status=200,
+                body=json.dumps({'outcome': 'settled'}),
+                headers={'access-control-allow-origin': '*', 'content-type': 'application/json'}
+            )
+        pg.route('https://mobile.mongolai.mn/wallet/receipt/settle', handle_settle)
+
+    pg, errors = new_page(b, {'width': 390, 'height': 844}, True, setup=setup)
+    wait_round(pg)
+    assert pg.is_visible('#shopBtn') and pg.is_visible('#powers')
+
+    pg.click('#shopBtn')
+    assert pg.is_visible('#shopDlg') and pg.text_content('#shopT') == 'Дэлгүүр'
+    pg.wait_for_function("document.getElementById('shopBal').textContent.indexOf('1000') >= 0", timeout=2000)
+    pg.click('#shopList .item[data-item="hint"] .buy')
+    pg.wait_for_function("document.querySelector('#shopList .item[data-item=\"hint\"] .itOwn').textContent === '×3'", timeout=3000)
+    assert pg.evaluate("__stub.store['ubm:shop'].inv.hint") == 3
+    assert len(pg.evaluate('__stub.calls.pay')) == 1
+    pg.click('#shopX')
+    assert pg.is_hidden('#shopDlg')
+    assert pg.text_content('#powers [data-pw="hint"] .pwN') == '3'
+
+    pg.click('#powers [data-pw="hint"]')
+    pg.wait_for_function("UBM.state().q === 1", timeout=4000)
+    assert pg.text_content('#powers [data-pw="hint"] .pwN') == '2'
+    answer_line(pg)
+    assert st(pg)['q'] == 2
+
+    w0 = pg.evaluate('UBM.current().answer[0]')
+    tap(pg, pg.evaluate(TILE_FOR, w0))
+    assert pg.evaluate("document.querySelectorAll('#line .slot.on').length") == 1
+    score_before_revive = st(pg)['score']
+    for _ in range(3):
+        wrong_tap(pg)
+    assert st(pg)['lives'] == 0
+    pg.wait_for_selector('#reviveDlg:not([hidden])', timeout=2000)
+    assert '150' in pg.text_content('#reviveGo')
+    pg.wait_for_timeout(5000)
+    pg.click('#reviveGo')
+    pg.wait_for_function("document.getElementById('reviveDlg').hidden", timeout=3000)
+    assert st(pg)['lives'] == 3 and st(pg)['q'] == 2
+    assert pg.evaluate("document.querySelectorAll('#line .slot.on').length") == 1
+    w1 = pg.evaluate('UBM.current().answer[1]')
+    tap(pg, pg.evaluate(TILE_FOR, w1))
+    pg.wait_for_function("UBM.state().q === 3", timeout=4000)
+    assert st(pg)['score'] - score_before_revive >= 140
+
+    for _ in range(3):
+        answer_line(pg)
+    assert pg.is_visible('#combo') and 'x2' in pg.text_content('#combo')
+
+    pg.click('#powers [data-pw="freeze"]')
+    assert pg.is_visible('#shopDlg')
+    pg.click('#shopList .item[data-item="freeze"] .buy')
+    pg.wait_for_function("document.querySelector('#shopList .item[data-item=\"freeze\"] .itOwn').textContent === '×2'", timeout=3000)
+    pg.click('#shopX')
+    assert pg.text_content('#powers [data-pw="freeze"] .pwN') == '2'
+    assert 'on' in pg.get_attribute('#powers [data-pw="freeze"]', 'class')
+
+    wrong_tap(pg)
+    assert pg.text_content('#powers [data-pw="freeze"] .pwN') == '1'
+    assert pg.is_visible('#combo') and 'x2' in pg.text_content('#combo')
+    pg.wait_for_selector('#toast.show', timeout=2000)
+    assert 'Combo' in pg.text_content('#toast')
+    answer_line(pg)
+    assert pg.is_visible('#combo') and 'x2' in pg.text_content('#combo')
+
+    pg.click('#powers [data-pw="extra"]')
+    assert pg.is_visible('#shopDlg')
+    pg.click('#shopList .item[data-item="extra"] .buy')
+    pg.wait_for_function("document.querySelector('#shopList .item[data-item=\"extra\"] .itOwn').textContent === '×1'", timeout=3000)
+    pg.click('#shopX')
+    lives_before = st(pg)['lives']
+    pg.click('#powers [data-pw="extra"]')
+    assert st(pg)['max'] == 4 and st(pg)['lives'] == lives_before + 1
+    assert pg.is_visible('#hearts .h4')
+    assert pg.is_disabled('#powers [data-pw="extra"]')
+
+    pg.click('#powers [data-pw="x2"]')
+    assert pg.is_visible('#shopDlg')
+    pg.click('#shopList .item[data-item="x2"] .buy')
+    pg.wait_for_function("document.querySelector('#shopList .item[data-item=\"x2\"] .itOwn').textContent === '×1'", timeout=3000)
+    pg.click('#shopX')
+    pg.click('#powers [data-pw="x2"]')
+    assert st(pg)['x2'] is True
+    assert pg.is_disabled('#powers [data-pw="x2"]')
+    score_before = st(pg)['score']
+    answer_line(pg)
+    assert st(pg)['score'] - score_before >= 400
+
+    hint_before = pg.evaluate("__stub.store['ubm:shop'].inv.hint")
+    settle_mode[0] = 'abort'
+    pg.click('#shopBtn')
+    assert pg.is_visible('#shopDlg')
+    pg.click('#shopList .item[data-item="hint"] .buy')
+    pg.wait_for_function("document.getElementById('shopNote').textContent.length > 0", timeout=3000)
+    assert len(pg.evaluate("__stub.store['ubm:shop'].pend")) == 1
+    assert pg.evaluate("__stub.store['ubm:shop'].inv.hint") == hint_before
+
+    settle_mode[0] = 'ok'
+    pg.reload()
+    wait_round(pg)
+    pg.wait_for_function("n => (__stub.store['ubm:shop'] && __stub.store['ubm:shop'].inv.hint) === n + 3", arg=hint_before, timeout=4000)
+    assert len(pg.evaluate("__stub.store['ubm:shop'].pend")) == 0
+    assert not [e for e in errors if 'ERR_FAILED' not in e], errors
+    pg.context.close()
+
+
 def sfx_flow(b):
     pg, errors = new_page(b, {'width': 390, 'height': 844}, True, extra=OSC_SPY)
     wait_round(pg)
@@ -861,6 +997,7 @@ with sync_playwright() as p:
     skip_flow(browser)
     sfx_flow(browser)
     refill_flow(browser)
+    shop_flow(browser)
     multi_flow(browser)
     shots(browser, {'width': 360, 'height': 640}, 'small')
     shots(browser, {'width': 390, 'height': 844}, 'en', '?lang=en')
