@@ -135,6 +135,7 @@ def main_vip_flow(b):
 
     pg.click('#shopBtn')
     assert pg.is_visible('#shopDlg')
+    pg.click('#shopTabs [data-cat="vip"]')
     assert pg.is_visible('#shopList .item[data-item="vip30"]')
     assert 'VIP · 30 хоног' in pg.text_content('#shopList .item[data-item="vip30"]')
     assert '1500' in pg.text_content('#shopList .item[data-item="vip30"] .buy')
@@ -196,6 +197,7 @@ def main_vip_flow(b):
 
     pg.click('#shopBtn')
     assert pg.is_visible('#shopDlg')
+    pg.click('#shopTabs [data-cat="vip"]')
     pg.click('#shopList .item[data-item="vip30"] .buy')
     pg.wait_for_function("document.getElementById('toast').textContent.indexOf('VIP идэвхэжлээ') >= 0", timeout=4000)
     pg.click('#shopX')
