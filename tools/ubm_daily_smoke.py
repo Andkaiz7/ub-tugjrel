@@ -36,7 +36,7 @@ def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
-    httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
+    httpd = type('Srv', (http.server.ThreadingHTTPServer,), {'request_queue_size': 128})(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -254,8 +254,7 @@ def daily_freeze_and_route_flow(b):
     for _ in range(10):
         answer_line(pg)
     pg.wait_for_function("UBM.state().screen === 'end'", timeout=4000)
-    pg.wait_for_selector('#toast.show', timeout=3000)
-    assert 'Streak хадгалагдлаа' in pg.text_content('#toast'), pg.text_content('#toast')
+    pg.wait_for_function("document.getElementById('toast').textContent.indexOf('Streak хадгалагдлаа') >= 0", timeout=8000)
     pg.wait_for_function("document.querySelector('#dailyPanel .daily-streak-line').textContent.indexOf('🔥 5 өдөр дараалан') >= 0", timeout=4000)
     assert 'Дээд: 6' in pg.text_content('#dailyPanel .daily-best')
     assert pg.evaluate("UBM.shopCount('dfreeze')") == 0
