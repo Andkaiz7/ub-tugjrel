@@ -90,6 +90,7 @@
   var balance = null;
   var walletWired = false;
   var toastTimer = 0;
+  var toastQ = [];
   var hooks = {};
   var modes = [];
   var endActs = [];
@@ -408,13 +409,19 @@
   function showToast(text) {
     var box = $('toast');
     if (!box || !text) return;
-    clearTimeout(toastTimer);
+    if (toastTimer) {
+      if (toastQ.length < 4 && toastQ.indexOf(text) < 0 && box.textContent !== text) toastQ.push(text);
+      return;
+    }
     setText(box, text);
     box.hidden = false;
     replay(box, 'show');
     toastTimer = setTimeout(function () {
+      toastTimer = 0;
       box.classList.remove('show');
       box.hidden = true;
+      var next = toastQ.shift();
+      if (next) showToast(next);
     }, 1600);
   }
 
