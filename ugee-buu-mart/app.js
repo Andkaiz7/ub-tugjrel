@@ -9,7 +9,9 @@
       saving: 'Хадгалж байна…', saved: 'Хадгалагдлаа', failed: 'Хадгалагдаагүй', guest: 'Нэвтэрч байж хадгална',
       retry: 'Дахин илгээх', loading: 'Ачаалж байна…', empty: 'Одоохондоо хоосон', error: 'Ачаалж чадсангүй',
       me: 'Би', mute: 'Дуу хаах', board: 'Тэргүүлэгчид', skip: 'Алгасах', start: 'Эхлэх', count: 'Дууны тоо',
-      shop: 'Дэлгүүр', buy: 'Авах', owned: 'Эзэмшиж буй', giveUp: 'Дуусгах',
+      shop: 'Дэлгүүр', buy: 'Авах', back: 'Буцах', have: 'Танд', pcs: 'ширхэг',
+      catPower: 'Тусламж', catSkin: 'Загвар', catVip: 'VIP',
+      sub_power: 'Тоглож байхдаа ашиглана', sub_skin: 'Үгийн товчны өнгө, хэв маяг', sub_vip: '30 хоногийн онцгой эрх', owned: 'Эзэмшиж буй', giveUp: 'Дуусгах',
       useHeart: 'Амь ашиглах (×%s)', buyHeart: 'Амь авах · %s', reviveTx: 'Амиа нөхөөд үргэлжлүүлэх үү?',
       credits: 'кредит', shopAuth: 'Usion-д нэвтэрч байж худалдан авна', payFail: 'Төлбөр хийгдсэнгүй',
       payPend: 'Төлбөр баталгаажаагүй, дараа дахин шалгана', payRefund: 'Төлбөр буцаагдлаа',
@@ -24,7 +26,9 @@
       saving: 'Saving…', saved: 'Saved', failed: 'Not saved', guest: 'Sign in to save',
       retry: 'Retry', loading: 'Loading…', empty: 'No records yet', error: 'Could not load',
       me: 'Me', mute: 'Mute', board: 'Leaderboard', skip: 'Skip', start: 'Start', count: 'Songs',
-      shop: 'Shop', buy: 'Buy', owned: 'Owned', giveUp: 'Give up',
+      shop: 'Shop', buy: 'Buy', back: 'Back', have: 'You have', pcs: 'pcs',
+      catPower: 'Power-ups', catSkin: 'Skins', catVip: 'VIP',
+      sub_power: 'Use them during a round', sub_skin: 'Colours and style of the word tiles', sub_vip: '30-day perks', owned: 'Owned', giveUp: 'Give up',
       useHeart: 'Use heart (×%s)', buyHeart: 'Buy heart · %s', reviveTx: 'Refill lives and continue?',
       credits: 'credits', shopAuth: 'Sign in to Usion to purchase', payFail: 'Payment cancelled',
       payPend: 'Payment unconfirmed, will check again later', payRefund: 'Payment refunded',
@@ -91,6 +95,7 @@
   var walletWired = false;
   var toastTimer = 0;
   var toastQ = [];
+  var shopTab = 'power';
   var hooks = {};
   var modes = [];
   var endActs = [];
@@ -1519,10 +1524,49 @@
     if (m.ic) b.appendChild(svgIcon(m.ic));
     b.appendChild(el('span', '', t[m.labelKey] || m.labelKey));
     b.addEventListener('click', function () {
+      var cb = pickCb;
       if (inPicker) closePicker(true);
       call(m.run);
+      if (inPicker) {
+        addBack(cb);
+        root.setTimeout(function () { addBack(cb); }, 350);
+      }
     });
     return b;
+  }
+  function addBack(cb) {
+    if (pickerOpen) return;
+    var ds = doc.querySelectorAll('[role="dialog"]');
+    var d = null;
+    for (var i = ds.length - 1; i >= 0; i--) {
+      if (ds[i].id !== 'picker' && !ds[i].hidden && ds[i].getClientRects().length) { d = ds[i]; break; }
+    }
+    var sh = d && d.querySelector('.sh');
+    if (!sh || sh.querySelector('.backPk')) return;
+    var x = sh.querySelector('.x');
+    var b = el('button', 'x backPk');
+    b.type = 'button';
+    b.setAttribute('aria-label', t.back);
+    var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', 'M15 5l-7 7 7 7');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.6');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    b.appendChild(svg);
+    b.addEventListener('click', function () {
+      if (b.parentNode) b.parentNode.removeChild(b);
+      if (x) x.click();
+      else d.hidden = true;
+      openPicker(cb);
+    });
+    if (x) x.addEventListener('click', function () { if (b.parentNode) b.parentNode.removeChild(b); }, { once: true });
+    sh.insertBefore(b, sh.firstChild);
   }
   function renderModes() {
     [['pkModes', true], ['endModes', false]].forEach(function (x) {
@@ -1766,28 +1810,56 @@
     s.appendChild(u);
     return s;
   }
+  function shopCat(spec) {
+    return spec.cat || (/^skin_/.test(spec.id) ? 'skin' : /^vip/.test(spec.id) ? 'vip' : 'power');
+  }
+  function renderShopTabs(cats) {
+    var box = $('shopTabs');
+    if (!box) return;
+    var bs = box.querySelectorAll('button[data-cat]');
+    var shown = 0;
+    for (var i = 0; i < bs.length; i++) {
+      var c = bs[i].getAttribute('data-cat');
+      bs[i].hidden = !cats[c];
+      if (cats[c]) shown++;
+      bs[i].setAttribute('aria-selected', String(c === shopTab));
+    }
+    box.hidden = shown < 2;
+    box.style.gridTemplateColumns = 'repeat(' + Math.max(1, shown) + ',1fr)';
+    setText($('shopSub'), t['sub_' + shopTab] || '');
+  }
   function renderShop(focusItem) {
     var list = $('shopList');
     if (!list) return;
     renderBalance();
     list.textContent = '';
     var flashEl = null;
+    var cats = {};
+    SHOP.forEach(function (sp) { if (typeof sp.when !== 'function' || sp.when()) cats[shopCat(sp)] = true; });
+    if (focusItem && shopItem(focusItem)) shopTab = shopCat(shopItem(focusItem));
+    if (!cats[shopTab]) shopTab = 'power';
+    renderShopTabs(cats);
     for (var i = 0; i < SHOP.length; i++) {
       if (typeof SHOP[i].when === 'function' && !SHOP[i].when()) continue;
       (function (spec) {
         var row = el('div', 'item');
         var ic = el('span', 'itIc');
         var tx = el('span', 'itTx');
-        var own = el('span', 'itOwn', '×' + (shop.inv[spec.id] | 0));
+        var have = shop.inv[spec.id] | 0;
+        var own = el('span', 'itOwn', '×' + have);
         var btn = el('button', 'buy', String(spec.price));
         row.setAttribute('data-item', spec.id);
+        row.setAttribute('data-cat', shopCat(spec));
+        row.hidden = shopCat(spec) !== shopTab;
+        own.setAttribute('data-l', t.have);
+        own.hidden = have <= 0;
         ic.appendChild(svgIcon(spec.ic));
-        if (spec.unlock && (shop.inv[spec.id] | 0) > 0) {
+        if (spec.unlock && have > 0) {
           own.textContent = '✓';
           btn.disabled = true;
         }
         tx.appendChild(el('b', '', t[spec.nameKey]));
-        tx.appendChild(el('small', '', t[spec.descKey] + ' · ×' + spec.qty));
+        tx.appendChild(el('small', '', t[spec.descKey] + (spec.qty > 1 ? ' · ' + spec.qty + ' ' + t.pcs : '')));
         btn.type = 'button';
         btn.setAttribute('aria-label', t.buy + ' ' + t[spec.nameKey] + ', ' + spec.price);
         if (buying[spec.id]) {
@@ -1814,6 +1886,7 @@
     if (shopOpen) return;
     if (scr === 'round' && R && R.mode === 'race') return;
     shopOpen = true;
+    shopTab = 'power';
     setShopNote('');
     renderShop(focusItem);
     $('shopDlg').hidden = false;
@@ -2029,6 +2102,13 @@
     if ($('shopBtn')) $('shopBtn').addEventListener('click', function () { openShop(); });
     if ($('endShop')) $('endShop').addEventListener('click', function () { openShop(); });
     if ($('shopX')) $('shopX').addEventListener('click', closeShop);
+    if ($('shopTabs')) $('shopTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      shopTab = b.getAttribute('data-cat');
+      renderShop();
+      $('shopList').scrollTop = 0;
+    });
     if ($('shopDlg')) $('shopDlg').addEventListener('click', function (e) { if (e.target === $('shopDlg')) closeShop(); });
     if ($('powers')) $('powers').addEventListener('click', function (e) {
       var b = e.target.closest('button.pw');

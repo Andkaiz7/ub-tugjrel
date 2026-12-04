@@ -356,6 +356,11 @@ button.pl:active{transform:scale(.98)}
 .modes .mode svg{width:18px;height:18px}
 .acts{display:flex;flex-direction:column;gap:8px;width:100%}
 #end.noBoard .board{display:none}
+#shopTabs{margin:2px 0 8px}
+.shopSub{margin:0 2px 8px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.sh .backPk{margin-right:auto}
+.sh .backPk+*{flex:1;min-width:0}
+.itOwn::before{content:attr(data-l);margin-right:4px;font-weight:700;opacity:.75}
 </style>
 <link rel="stylesheet" href="daily.css">
 <link rel="stylesheet" href="social.css">
@@ -499,6 +504,8 @@ button.pl:active{transform:scale(.98)}
 <div id="shopDlg" role="dialog" aria-modal="true" aria-labelledby="shopT" hidden>
   <div class="sheet">
     <div class="sh"><b id="shopT" data-t="shop"></b><span id="shopBal" class="bal"></span><button id="shopX" class="x" type="button" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div id="shopTabs" class="tabs" role="tablist"><button type="button" role="tab" data-cat="power" data-t="catPower" aria-selected="true"></button><button type="button" role="tab" data-cat="skin" data-t="catSkin" aria-selected="false"></button><button type="button" role="tab" data-cat="vip" data-t="catVip" aria-selected="false"></button></div>
+    <p id="shopSub" class="shopSub"></p>
     <div id="shopList" class="shopList"></div>
     <p id="shopNote" class="note" role="status"></p>
   </div>

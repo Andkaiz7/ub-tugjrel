@@ -906,6 +906,35 @@ def revive_once_flow(b):
     pg.context.close()
 
 
+def tabs_back_flow(b):
+    pg, errors = new_page(b, {'width': 360, 'height': 640}, True)
+    wait_round(pg)
+    pg.click('#shopBtn')
+    pg.wait_for_selector('#shopDlg:not([hidden])', timeout=2000)
+    assert pg.is_visible('#shopTabs')
+    assert pg.is_visible('#shopList .item[data-item="hint"]')
+    assert pg.is_hidden('#shopList .item[data-item="skin_ice"]')
+    assert pg.is_hidden('#shopList .item[data-item="hint"] .itOwn')
+    pg.click('#shopTabs [data-cat="skin"]')
+    assert pg.is_visible('#shopList .item[data-item="skin_ice"]')
+    assert pg.is_hidden('#shopList .item[data-item="hint"]')
+    pg.click('#shopTabs [data-cat="vip"]')
+    assert pg.is_visible('#shopList .item[data-item="vip30"]')
+    assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    pg.click('#shopX')
+    pg.click('#chip')
+    pg.wait_for_selector('#picker:not([hidden])', timeout=2000)
+    pg.click('#pkModes button[data-mode="donate"]')
+    pg.wait_for_selector('.backPk', state='visible', timeout=2000)
+    assert pg.is_hidden('#picker')
+    pg.click('.backPk')
+    pg.wait_for_selector('#picker:not([hidden])', timeout=2000)
+    assert pg.locator('.backPk').count() == 0
+    assert pg.evaluate("Array.prototype.every.call(document.querySelectorAll('[role=dialog]'), function (d) { return d.id === 'picker' || d.hidden || !d.getClientRects().length; })")
+    assert not errors, errors
+    pg.context.close()
+
+
 def sfx_flow(b):
     pg, errors = new_page(b, {'width': 390, 'height': 844}, True, extra=OSC_SPY)
     wait_round(pg)
@@ -1016,6 +1045,7 @@ with sync_playwright() as p:
     sfx_flow(browser)
     refill_flow(browser)
     revive_once_flow(browser)
+    tabs_back_flow(browser)
     shop_flow(browser)
     multi_flow(browser)
     shots(browser, {'width': 360, 'height': 640}, 'small')
