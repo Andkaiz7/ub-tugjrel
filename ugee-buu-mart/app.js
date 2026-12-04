@@ -939,7 +939,10 @@
       setTimeout(function () { h.classList.remove('lose'); }, 700);
     }
     if (R.lives <= 0) {
-      if (R.mode === 'solo' && !R.noPowers) openRevive();
+      if (R.mode === 'solo' && !R.noPowers && !R.reviveSeen) {
+        R.reviveSeen = true;
+        openRevive();
+      }
       else lineLost();
     }
   }
