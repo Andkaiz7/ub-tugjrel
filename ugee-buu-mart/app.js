@@ -396,7 +396,7 @@
     var hs = box.children;
     for (var k = 0; k < hs.length; k++) {
       hs[k].hidden = k >= m;
-      hs[k].classList.toggle('off', k >= lives);
+      hs[k].classList.toggle('off', k < m && k >= lives);
     }
     box.setAttribute('aria-label', t.lives + ': ' + lives);
   }
@@ -1728,6 +1728,7 @@
       b.classList.toggle('on', (id === 'x2' && !!R.x2) || (id === 'freeze' && cnt > 0));
       var dis = false;
       if (id === 'x2' && R.x2) dis = true;
+      else if (id === 'extra' && R.max >= 4) dis = true;
       else if (cnt > 0) {
         if (R.lock || R.over) dis = true;
         else if (id === 'heart') dis = R.lives >= R.max;

@@ -357,6 +357,8 @@ def promoted(b):
     pg.wait_for_function("UBM.state().screen === 'round' && !!UBM.current()", timeout=5000)
     for _ in range(3):
         wrong_tap(pg)
+    pg.wait_for_selector('#reviveDlg', state='visible', timeout=3000)
+    pg.click('#reviveNo')
     wait_screen(pg, 'end')
     assert pg.is_visible('#endHall')
     pg.click('#endHall')

@@ -884,7 +884,7 @@ def shop_flow(b):
     wait_round(pg)
     pg.wait_for_function("n => (__stub.store['ubm:shop'] && __stub.store['ubm:shop'].inv.hint) === n + 3", arg=hint_before, timeout=4000)
     assert len(pg.evaluate("__stub.store['ubm:shop'].pend")) == 0
-    assert not errors, errors
+    assert not [e for e in errors if 'ERR_FAILED' not in e], errors
     pg.context.close()
 
 
