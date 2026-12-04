@@ -240,4 +240,67 @@ const healedRow = core.standings(["p6"], [
 ])[0];
 assert.strictEqual(healedRow.lives, 3);
 
+const emptyShop = core.shopEmpty();
+assert.deepStrictEqual(emptyShop, {
+  inv: { hint: 0, heart: 0, extra: 0, x2: 0, freeze: 0 },
+  pend: [],
+  done: []
+});
+
+const cleaned = core.shopClean({
+  inv: { hint: 120, heart: -5, extra: 2.8, x2: "3", freeze: NaN, bogus: 9 },
+  pend: [
+    { tok: "rt-1", item: "hint", qty: 3 },
+    { tok: "rt-1", item: "hint", qty: 3 },
+    { tok: "", item: "hint", qty: 1 },
+    { tok: "rt-2", item: "bogus", qty: 1 },
+    { tok: "rt-3", item: "x2", qty: 0 },
+    null,
+    42
+  ],
+  done: ["t1", 123, "", "t1", "t2"]
+});
+assert.deepStrictEqual(cleaned.inv, { hint: 99, heart: 0, extra: 2, x2: 0, freeze: 0 });
+assert.deepStrictEqual(cleaned.pend, [{ tok: "rt-1", item: "hint", qty: 3 }]);
+assert.deepStrictEqual(cleaned.done, ["t1", "t2"]);
+assert.deepStrictEqual(core.shopClean(null), emptyShop);
+
+const manyDone = [];
+for (let k = 0; k < 60; k++) manyDone.push("tok-" + k);
+const cappedDone = core.shopClean({ done: manyDone });
+assert.strictEqual(cappedDone.done.length, 50);
+assert.strictEqual(cappedDone.done[0], "tok-10");
+assert.strictEqual(cappedDone.done[49], "tok-59");
+
+const sWithPend = {
+  inv: { hint: 0, heart: 0, extra: 0, x2: 0, freeze: 0 },
+  pend: [{ tok: "rt-a", item: "hint", qty: 3 }, { tok: "rt-b", item: "heart", qty: 1 }],
+  done: []
+};
+const g1 = core.shopGrant(sWithPend, "rt-a", "hint", 3);
+assert.strictEqual(sWithPend.inv.hint, 0);
+assert.strictEqual(g1.inv.hint, 3);
+assert.deepStrictEqual(g1.pend, [{ tok: "rt-b", item: "heart", qty: 1 }]);
+assert.deepStrictEqual(g1.done, ["rt-a"]);
+
+const gDup = core.shopGrant(g1, "rt-a", "hint", 3);
+assert.strictEqual(gDup.inv.hint, 3);
+assert.deepStrictEqual(gDup.done, ["rt-a"]);
+
+let gCap = core.shopClean({ inv: { hint: 98 } });
+gCap = core.shopGrant(gCap, "rt-cap", "hint", 5);
+assert.strictEqual(gCap.inv.hint, 99);
+
+let gMany = core.shopClean({ done: manyDone.slice(0, 50) });
+gMany = core.shopGrant(gMany, "rt-new", "x2", 1);
+assert.strictEqual(gMany.done.length, 50);
+assert.strictEqual(gMany.done[49], "rt-new");
+assert.strictEqual(gMany.inv.x2, 1);
+
+const u1 = core.shopUse(g1, "hint");
+assert.strictEqual(g1.inv.hint, 3);
+assert.strictEqual(u1.inv.hint, 2);
+assert.strictEqual(core.shopUse(u1, "heart"), null);
+assert.strictEqual(core.shopUse(u1, "unknown"), null);
+
 console.log("ok");

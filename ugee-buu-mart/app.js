@@ -8,7 +8,14 @@
       global: 'Дэлхий', next: 'Дараагийн дуучин', perfect: 'Төгс!', done: 'Дууслаа', out: 'Амь дууслаа',
       saving: 'Хадгалж байна…', saved: 'Хадгалагдлаа', failed: 'Хадгалагдаагүй', guest: 'Нэвтэрч байж хадгална',
       retry: 'Дахин илгээх', loading: 'Ачаалж байна…', empty: 'Одоохондоо хоосон', error: 'Ачаалж чадсангүй',
-      me: 'Би', mute: 'Дуу хаах', board: 'Тэргүүлэгчид', skip: 'Алгасах', start: 'Эхлэх', count: 'Дууны тоо'
+      me: 'Би', mute: 'Дуу хаах', board: 'Тэргүүлэгчид', skip: 'Алгасах', start: 'Эхлэх', count: 'Дууны тоо',
+      shop: 'Дэлгүүр', buy: 'Авах', owned: 'Эзэмшиж буй', giveUp: 'Дуусгах',
+      useHeart: 'Амь ашиглах (×%s)', buyHeart: 'Амь авах · %s', reviveTx: 'Амиа нөхөөд үргэлжлүүлэх үү?',
+      credits: 'кредит', shopAuth: 'Usion-д нэвтэрч байж худалдан авна', payFail: 'Төлбөр хийгдсэнгүй',
+      payPend: 'Төлбөр баталгаажаагүй, дараа дахин шалгана', payRefund: 'Төлбөр буцаагдлаа',
+      toastFreeze: 'Combo хамгаалагдлаа', toastHeart: 'Амь дүүрлээ', toastExtra: '4-р амь нэмэгдлээ', toastX2: 'Оноо ×2 идэвхэжлээ',
+      pwHint: 'Туслах үг', pwHeart: 'Амь дүүргэх', pwExtra: 'Нэмэлт 4-р амь', pwX2: 'Хоёр дахин оноо', pwFreeze: 'Streak хадгалагч',
+      descHint: 'Дараагийн үгийг нөхнө', descHeart: 'Бүх амь дүүргэнэ', descExtra: 'Энэ үед 4 амьтай болно', descX2: 'Үе дуустал оноо ×2', descFreeze: 'Алдахад combo хадгална'
     },
     en: {
       lives: 'Lives', score: 'Score', lines: 'lines', pick: 'Pick a singer', search: 'Search', packs: 'Packs',
@@ -16,13 +23,29 @@
       global: 'Global', next: 'Next singer', perfect: 'Perfect!', done: 'Finished', out: 'Out of lives',
       saving: 'Saving…', saved: 'Saved', failed: 'Not saved', guest: 'Sign in to save',
       retry: 'Retry', loading: 'Loading…', empty: 'No records yet', error: 'Could not load',
-      me: 'Me', mute: 'Mute', board: 'Leaderboard', skip: 'Skip', start: 'Start', count: 'Songs'
+      me: 'Me', mute: 'Mute', board: 'Leaderboard', skip: 'Skip', start: 'Start', count: 'Songs',
+      shop: 'Shop', buy: 'Buy', owned: 'Owned', giveUp: 'Give up',
+      useHeart: 'Use heart (×%s)', buyHeart: 'Buy heart · %s', reviveTx: 'Refill lives and continue?',
+      credits: 'credits', shopAuth: 'Sign in to Usion to purchase', payFail: 'Payment cancelled',
+      payPend: 'Payment unconfirmed, will check again later', payRefund: 'Payment refunded',
+      toastFreeze: 'Combo protected', toastHeart: 'Lives refilled', toastExtra: '4th life added', toastX2: 'Double score active',
+      pwHint: 'Hint', pwHeart: 'Full Hearts', pwExtra: 'Extra 4th Life', pwX2: 'Double Score', pwFreeze: 'Streak Shield',
+      descHint: 'Fills the next word', descHeart: 'Refills all lives', descExtra: '4 max lives this round', descX2: '2× points this round', descFreeze: 'Protects combo on a miss'
     }
   };
   var KEY_LAST = 'ubm:last';
   var KEY_N = 'ubm:n';
   var KEY_PEND = 'ubm:pend';
   var KEY_MUTE = 'ubm:mute';
+  var KEY_SHOP = 'ubm:shop';
+  var SETTLE_URL = 'https://mobile.mongolai.mn/wallet/receipt/settle';
+  var SHOP = [
+    { id: 'hint', qty: 3, price: 100, ic: 'ic-hint', nameKey: 'pwHint', descKey: 'descHint' },
+    { id: 'heart', qty: 1, price: 150, ic: 'ic-heart-plus', nameKey: 'pwHeart', descKey: 'descHeart' },
+    { id: 'extra', qty: 1, price: 200, ic: 'ic-heart4', nameKey: 'pwExtra', descKey: 'descExtra' },
+    { id: 'x2', qty: 1, price: 250, ic: 'ic-x2', nameKey: 'pwX2', descKey: 'descX2' },
+    { id: 'freeze', qty: 2, price: 150, ic: 'ic-freeze', nameKey: 'pwFreeze', descKey: 'descFreeze' }
+  ];
   var BGM_VOL = 0.3;
   var SFX_OK_VOL = 0.28;
   var SFX_BAD_VOL = 0.1;
@@ -54,8 +77,19 @@
   var seenP = {};
   var pickerOpen = false;
   var boardOpen = false;
+  var shopOpen = false;
+  var reviveOpen = false;
   var boardEl = null;
   var boardNext = null;
+  var shop = C && C.shopEmpty ? C.shopEmpty() : { inv: { hint: 0, heart: 0, extra: 0, x2: 0, freeze: 0 }, pend: [], done: [] };
+  var shopSeq = 0;
+  var shopDirty = false;
+  var shopFlashTimer = 0;
+  var buying = {};
+  var settling = {};
+  var balance = null;
+  var walletWired = false;
+  var toastTimer = 0;
   var pickCb = null;
   var endRes = null;
   var current = null;
@@ -357,10 +391,26 @@
     img.src = url;
     e.appendChild(img);
   }
-  function paintHearts(box, lives) {
+  function paintHearts(box, lives, max) {
+    var m = max > 0 ? max : C.LIVES;
     var hs = box.children;
-    for (var k = 0; k < hs.length; k++) hs[k].classList.toggle('off', k >= lives);
+    for (var k = 0; k < hs.length; k++) {
+      hs[k].hidden = k >= m;
+      hs[k].classList.toggle('off', k >= lives);
+    }
     box.setAttribute('aria-label', t.lives + ': ' + lives);
+  }
+  function showToast(text) {
+    var box = $('toast');
+    if (!box || !text) return;
+    clearTimeout(toastTimer);
+    setText(box, text);
+    box.hidden = false;
+    replay(box, 'show');
+    toastTimer = setTimeout(function () {
+      box.classList.remove('show');
+      box.hidden = true;
+    }, 1600);
   }
 
   function ensureAudio() {
@@ -681,6 +731,8 @@
   }
   function screen(name) {
     closeBoard();
+    closeShop();
+    closeRevive();
     scr = name;
     var els = doc.querySelectorAll('[data-screen]');
     for (var i = 0; i < els.length; i++) els[i].hidden = els[i].getAttribute('data-screen') !== name;
@@ -695,12 +747,13 @@
       musicStop();
     }
     closePicker(true);
+    renderPowers();
     return scr;
   }
 
   function syncClock() {
     if (!R || R.over) return;
-    var stop = (doc.hidden && R.mode !== 'race') || pickerOpen || (boardOpen && R.mode !== 'race');
+    var stop = (doc.hidden && R.mode !== 'race') || pickerOpen || ((boardOpen || shopOpen || reviveOpen) && R.mode !== 'race');
     if (stop && !R.pausedAt) R.pausedAt = clock();
     else if (!stop && R.pausedAt) {
       R.t0 += clock() - R.pausedAt;
@@ -742,8 +795,9 @@
     }
     R = {
       g: g, qs: o.qs, n: o.n != null ? validCount(o.n) : o.qs.length, mode: race ? 'race' : 'solo', onLine: o.onLine, onEnd: o.onEnd,
-      i: from - 1, lives: o.lives > 0 ? Math.min(C.LIVES, o.lives | 0) : C.LIVES,
-      score: Math.max(0, o.score | 0), lines: Math.max(0, o.lines | 0), streak: Math.max(0, o.streak | 0), miss: false, filled: 0, used: [], lock: false, over: false,
+      i: from - 1, max: C.LIVES, lives: o.lives > 0 ? Math.min(C.LIVES, o.lives | 0) : C.LIVES,
+      score: Math.max(0, o.score | 0), lines: Math.max(0, o.lines | 0), streak: Math.max(0, o.streak | 0),
+      miss: false, x2: false, shield: false, filled: 0, used: [], lock: false, over: false,
       t0: 0, pausedAt: 0, timer: 0
     };
     screen('round');
@@ -756,6 +810,7 @@
     R.filled = 0;
     R.used = [];
     R.miss = false;
+    R.shield = false;
     R.lock = false;
     R.t0 = clock();
     R.pausedAt = 0;
@@ -774,9 +829,11 @@
     $('chip').style.visibility = g ? '' : 'hidden';
     $('chip').setAttribute('aria-label', (g ? g.name + ', ' : '') + t.pick);
     setText($('qn'), R ? Math.min(R.i + 1, R.qs.length) + '/' + R.qs.length : '');
-    paintHearts($('hearts'), R ? R.lives : C.LIVES);
+    paintHearts($('hearts'), R ? R.lives : C.LIVES, R ? R.max : C.LIVES);
     setText($('score'), String(R ? R.score : 0));
     $('score').setAttribute('aria-label', t.score + ': ' + (R ? R.score : 0));
+    if ($('shopBtn')) $('shopBtn').hidden = !!(R && R.mode === 'race');
+    renderPowers();
   }
   function renderQ() {
     var Q = R.qs[R.i];
@@ -811,7 +868,7 @@
   }
   function slots() { return $('line').querySelectorAll('.slot'); }
   function tap(k, b) {
-    if (!R || R.over || R.lock || R.used[k]) return;
+    if (!R || R.over || R.lock || R.used[k] || reviveOpen || shopOpen) return;
     var Q = R.qs[R.i];
     if (C.tileOk(Q, R.filled, Q.tiles[k])) {
       var ss = slots();
@@ -827,7 +884,16 @@
       return;
     }
     if (b.classList.contains('bad')) return;
-    var hadMul = C.comboMul(R.streak) > 1 && !R.miss;
+    if (R.mode === 'solo' && C.comboMul(R.streak) > 1 && !R.miss && !R.shield && shop && shop.inv && shop.inv.freeze > 0) {
+      var nextF = C.shopUse(shop, 'freeze');
+      if (nextF) {
+        shop = nextF;
+        saveShop();
+        R.shield = true;
+        showToast(t.toastFreeze);
+      }
+    }
+    var hadMul = C.comboMul(R.streak) > 1 && !R.miss && !R.shield;
     sfx('bad');
     R.miss = true;
     R.lives = Math.max(0, R.lives - 1);
@@ -841,17 +907,20 @@
       replay(h, 'lose');
       setTimeout(function () { h.classList.remove('lose'); }, 700);
     }
-    if (R.lives <= 0) lineLost();
+    if (R.lives <= 0) {
+      if (R.mode === 'solo') openRevive();
+      else lineLost();
+    }
   }
   function lineDone() {
     var ms = elapsed();
     var r = R;
     var clean = !r.miss;
     var prevMul = C.comboMul(r.streak);
-    r.streak = clean ? r.streak + 1 : 0;
+    r.streak = clean ? r.streak + 1 : (r.shield ? r.streak : 0);
     var mul = C.comboMul(r.streak);
-    var pts = C.lineScore(ms, r.streak);
-    var gained = clean && C.refills(r.streak) && r.lives < C.LIVES;
+    var pts = C.lineScore(ms, r.streak) * (r.x2 ? 2 : 1);
+    var gained = clean && C.refills(r.streak) && r.lives < r.max;
     if (gained) r.lives++;
     r.lock = true;
     r.score += pts;
@@ -893,7 +962,7 @@
     r.timer = setTimeout(function () { if (R === r && !r.over) then(); }, LOST_MS);
   }
   function lineLost() { revealRest(finish); }
-  function skip() { if (R && !R.over && !R.lock) revealRest(nextQ); }
+  function skip() { if (R && !R.over && !R.lock && !reviveOpen && !shopOpen) revealRest(nextQ); }
   function finish() {
     var r = R;
     r.over = true;
@@ -901,7 +970,7 @@
     sfx(r.lives > 0 ? 'win' : 'over');
     var res = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      uid: userId, mode: r.mode, gid: r.g.id, n: r.n || r.qs.length, score: r.score, lives: r.lives, lines: r.lines,
+      uid: userId, mode: r.mode, gid: r.g.id, n: r.n || r.qs.length, score: r.score, lives: r.lives, max: r.max || C.LIVES, lines: r.lines,
       answered: Math.min(r.i + 1, r.qs.length), total: r.qs.length
     };
     if (typeof r.onEnd === 'function') call(r.onEnd, res);
@@ -915,8 +984,10 @@
     screen('end');
     $('end').scrollTop = 0;
     $('endQ').value = '';
+    if ($('endShop')) $('endShop').hidden = res.mode === 'race';
     renderEnd();
-    if (!(res.lives <= 0) && res.lines >= res.total && res.lives >= C.LIVES) launchConfetti();
+    var maxL = res.max || C.LIVES;
+    if (!(res.lives <= 0) && res.lines >= res.total && res.lives >= maxL) launchConfetti();
     countUp($('endScore'), res.score || 0);
     renderGrid($('endPk'), '', function (g) { pickSolo(g, roundN); });
     if (current !== res) {
@@ -931,11 +1002,12 @@
     if (!r) return;
     var g = groupById(r.gid);
     var out = r.lives <= 0;
-    setText($('endHead'), out ? t.out : r.lines >= r.total && r.lives >= C.LIVES ? t.perfect : t.done);
+    var maxL = r.max || C.LIVES;
+    setText($('endHead'), out ? t.out : r.lines >= r.total && r.lives >= maxL ? t.perfect : t.done);
     $('endHead').className = out ? 'out' : '';
     setText($('endName'), g ? g.name : '');
     paintAv($('endAv'), g);
-    paintHearts($('endHearts'), r.lives);
+    paintHearts($('endHearts'), r.lives, maxL);
     setText($('endLines'), r.lines + '/' + r.total + ' ' + t.lines);
     renderSave();
   }
@@ -1364,6 +1436,441 @@
     syncClock();
   }
 
+  function shopItem(id) {
+    for (var i = 0; i < SHOP.length; i++) {
+      if (SHOP[i].id === id) return SHOP[i];
+    }
+    return null;
+  }
+  function saveShop() {
+    shopDirty = true;
+    return sSet(KEY_SHOP, shop);
+  }
+  function removePend(state, tok) {
+    var next = C.shopClean(state);
+    next.pend = next.pend.filter(function (p) {
+      return typeof p === 'string' ? p !== tok : p.tok !== tok;
+    });
+    return next;
+  }
+  function walletApi() {
+    var u = usion();
+    return hostReady && u && u.wallet ? u.wallet : null;
+  }
+  function renderBalance() {
+    var b = $('shopBal');
+    if (!b) return;
+    b.hidden = balance == null;
+    setText(b, balance != null ? balance + ' ' + t.credits : '');
+  }
+  function wireWallet() {
+    var w = walletApi();
+    if (!w || walletWired) return;
+    if (typeof w.onBalanceChange === 'function') {
+      walletWired = true;
+      try {
+        w.onBalanceChange(function (b) {
+          var val = typeof b === 'number' ? b : (b && typeof b.balance === 'number' ? b.balance : null);
+          if (typeof val === 'number' && isFinite(val)) {
+            balance = val;
+            renderBalance();
+          } else refreshBalance();
+        });
+      } catch (e) {}
+    }
+  }
+  function refreshBalance() {
+    wireWallet();
+    var w = walletApi();
+    if (!w || typeof w.getBalance !== 'function') {
+      balance = null;
+      renderBalance();
+      return;
+    }
+    attempt(function () { return w.getBalance(); }).then(function (b) {
+      var val = typeof b === 'number' ? b : (b && typeof b.balance === 'number' ? b.balance : null);
+      if (typeof val === 'number' && isFinite(val)) {
+        balance = val;
+        renderBalance();
+      }
+    }, noop);
+  }
+  function postSettle(tok) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null;
+    var p = root.fetch(SETTLE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ receipt_token: tok }),
+      signal: ac ? ac.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) return Promise.reject({ code: 'HTTP_' + r.status });
+      return r.json();
+    });
+    return timed(p, 15000).catch(function (e) {
+      if (ac) try { ac.abort(); } catch (err) {}
+      return Promise.reject(e);
+    });
+  }
+  function settleReceipt(tok, item, qty) {
+    if (!tok || settling[tok]) return Promise.resolve({ ok: false, busy: true });
+    if (shop.done.indexOf(tok) >= 0) {
+      shop = removePend(shop, tok);
+      saveShop();
+      return Promise.resolve({ ok: true, outcome: 'already_settled' });
+    }
+    settling[tok] = true;
+    return postSettle(tok).then(function (res) {
+      delete settling[tok];
+      var out = res && res.outcome;
+      if (out === 'settled' || out === 'already_settled') {
+        shop = C.shopGrant(shop, tok, item, qty);
+        saveShop();
+        renderPowers();
+        renderShop();
+        renderRevive();
+        refreshBalance();
+        return { ok: true, outcome: out };
+      }
+      if (out === 'already_refunded') {
+        shop = removePend(shop, tok);
+        saveShop();
+        renderPowers();
+        renderShop();
+        renderRevive();
+        return { ok: false, outcome: out, msg: t.payRefund };
+      }
+      return { ok: false, outcome: 'pending', msg: t.payPend };
+    }, function () {
+      delete settling[tok];
+      return { ok: false, outcome: 'pending', msg: t.payPend };
+    });
+  }
+  function retryPendingShop() {
+    var list = shop && Array.isArray(shop.pend) ? shop.pend.slice() : [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      if (p && typeof p === 'object' && p.tok && p.item && p.qty) {
+        settleReceipt(p.tok, p.item, p.qty);
+      }
+    }
+  }
+  function loadShop() {
+    var seq = ++shopSeq;
+    shopDirty = false;
+    var local = lsGet(KEY_SHOP);
+    shop = C.shopClean(local);
+    renderPowers();
+    renderShop();
+    renderRevive();
+    sGet(KEY_SHOP, FAST_MS).then(function (v) {
+      if (seq !== shopSeq) return;
+      if (!shopDirty && v != null) {
+        shop = C.shopClean(v);
+        renderPowers();
+        renderShop();
+        renderRevive();
+      }
+      retryPendingShop();
+    });
+  }
+  function setShopNote(msg) {
+    var n = $('shopNote');
+    if (n) setText(n, msg || '');
+  }
+  function buy(itemId) {
+    var spec = shopItem(itemId);
+    if (!spec) return Promise.resolve({ ok: false });
+    var w = walletApi();
+    if (!w || typeof w.requestPayment !== 'function' || !userId || /^guest_/.test(userId)) {
+      setShopNote(t.shopAuth);
+      return Promise.resolve({ ok: false, msg: t.shopAuth });
+    }
+    if (buying[itemId]) return buying[itemId].promise;
+    var waiting = shop.pend.filter(function (p) { return p && p.item === itemId && p.tok; })[0];
+    if (waiting) {
+      var held = { key: '', promise: null };
+      buying[itemId] = held;
+      setShopNote('');
+      renderShop();
+      renderRevive();
+      held.promise = settleReceipt(waiting.tok, waiting.item, waiting.qty).then(function (sres) {
+        delete buying[itemId];
+        if (!sres.ok && sres.msg) setShopNote(sres.msg);
+        renderShop();
+        renderRevive();
+        return sres;
+      });
+      return held.promise;
+    }
+    var key = 'ubm-' + userId + '-' + itemId + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var reason = 'Үгээ бүү март: ' + t[spec.nameKey];
+    var entry = { key: key, promise: null };
+    buying[itemId] = entry;
+    setShopNote('');
+    renderShop();
+    renderRevive();
+    entry.promise = attempt(function () {
+      return w.requestPayment(spec.price, reason, { idempotencyKey: entry.key });
+    }).then(function (res) {
+      if (!res || res.success === false || typeof res.receiptToken !== 'string' || !res.receiptToken) {
+        delete buying[itemId];
+        setShopNote(t.payFail);
+        renderShop();
+        renderRevive();
+        return { ok: false, msg: t.payFail };
+      }
+      if (typeof res.newBalance === 'number' && isFinite(res.newBalance)) {
+        balance = res.newBalance;
+        renderBalance();
+      }
+      var tok = res.receiptToken;
+      if (shop.done.indexOf(tok) < 0) {
+        var hasP = shop.pend.some(function (p) { return p && p.tok === tok; });
+        if (!hasP) {
+          shop = C.shopClean(shop);
+          shop.pend.push({ tok: tok, item: spec.id, qty: spec.qty });
+          saveShop();
+        }
+      }
+      return settleReceipt(tok, spec.id, spec.qty).then(function (sres) {
+        delete buying[itemId];
+        if (!sres.ok && sres.msg) setShopNote(sres.msg);
+        renderShop();
+        renderRevive();
+        return sres;
+      });
+    }, function () {
+      delete buying[itemId];
+      setShopNote(t.payFail);
+      renderShop();
+      renderRevive();
+      return { ok: false, msg: t.payFail };
+    });
+    return entry.promise;
+  }
+  function svgIcon(id) {
+    var s = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var u = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
+    s.setAttribute('aria-hidden', 'true');
+    u.setAttribute('href', '#' + id);
+    s.appendChild(u);
+    return s;
+  }
+  function renderShop(focusItem) {
+    var list = $('shopList');
+    if (!list) return;
+    renderBalance();
+    list.textContent = '';
+    var flashEl = null;
+    for (var i = 0; i < SHOP.length; i++) {
+      (function (spec) {
+        var row = el('div', 'item');
+        var ic = el('span', 'itIc');
+        var tx = el('span', 'itTx');
+        var own = el('span', 'itOwn', '×' + (shop.inv[spec.id] | 0));
+        var btn = el('button', 'buy', String(spec.price));
+        row.setAttribute('data-item', spec.id);
+        ic.appendChild(svgIcon(spec.ic));
+        tx.appendChild(el('b', '', t[spec.nameKey]));
+        tx.appendChild(el('small', '', t[spec.descKey] + ' · ×' + spec.qty));
+        btn.type = 'button';
+        btn.setAttribute('aria-label', t.buy + ' ' + t[spec.nameKey] + ', ' + spec.price);
+        if (buying[spec.id]) {
+          btn.disabled = true;
+          btn.classList.add('busy');
+        }
+        btn.addEventListener('click', function () { buy(spec.id); });
+        row.appendChild(ic);
+        row.appendChild(tx);
+        row.appendChild(own);
+        row.appendChild(btn);
+        list.appendChild(row);
+        if (focusItem && focusItem === spec.id) flashEl = row;
+      })(SHOP[i]);
+    }
+    if (flashEl) {
+      if (typeof flashEl.scrollIntoView === 'function') flashEl.scrollIntoView({ block: 'nearest' });
+      replay(flashEl, 'flash');
+      clearTimeout(shopFlashTimer);
+      shopFlashTimer = setTimeout(function () { flashEl.classList.remove('flash'); }, 1200);
+    }
+  }
+  function openShop(focusItem) {
+    if (shopOpen) return;
+    if (scr === 'round' && R && R.mode === 'race') return;
+    shopOpen = true;
+    setShopNote('');
+    renderShop(focusItem);
+    $('shopDlg').hidden = false;
+    syncClock();
+    refreshBalance();
+  }
+  function closeShop() {
+    if (!shopOpen) return;
+    shopOpen = false;
+    $('shopDlg').hidden = true;
+    syncClock();
+  }
+  function renderPowers() {
+    var bar = $('powers');
+    if (!bar) return;
+    var show = !!(scr === 'round' && R && R.mode === 'solo' && !R.over);
+    bar.hidden = !show;
+    if (!show) return;
+    var bs = bar.querySelectorAll('button.pw');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      var id = b.getAttribute('data-pw');
+      var cnt = shop && shop.inv ? (shop.inv[id] | 0) : 0;
+      var cntEl = b.querySelector('.pwN');
+      if (cntEl) setText(cntEl, String(cnt));
+      b.classList.toggle('empty', cnt <= 0);
+      b.classList.toggle('on', (id === 'x2' && !!R.x2) || (id === 'freeze' && cnt > 0));
+      var dis = false;
+      if (id === 'x2' && R.x2) dis = true;
+      else if (cnt > 0) {
+        if (R.lock || R.over) dis = true;
+        else if (id === 'heart') dis = R.lives >= R.max;
+        else if (id === 'extra') dis = R.max >= 4;
+      }
+      b.disabled = dis;
+    }
+  }
+  function usePower(id) {
+    if (!R || R.over || R.mode !== 'solo' || reviveOpen || shopOpen) return;
+    var cnt = shop && shop.inv ? (shop.inv[id] | 0) : 0;
+    if (cnt <= 0) {
+      if (id === 'x2' && R.x2) return;
+      openShop(id);
+      return;
+    }
+    if (id === 'freeze') {
+      showToast(t.descFreeze);
+      return;
+    }
+    if (R.lock) return;
+    if (id === 'hint') {
+      var Q = R.qs[R.i];
+      if (!Q) return;
+      var k = -1;
+      for (var i = 0; i < Q.tiles.length; i++) {
+        if (!R.used[i] && C.tileOk(Q, R.filled, Q.tiles[i])) { k = i; break; }
+      }
+      if (k < 0) return;
+      var next = C.shopUse(shop, 'hint');
+      if (!next) return;
+      shop = next;
+      saveShop();
+      var btn = $('tray').querySelector('.tile[data-i="' + k + '"]');
+      if (btn) tap(k, btn);
+      renderPowers();
+      return;
+    }
+    if (id === 'heart') {
+      if (R.lives >= R.max) return;
+      var nextH = C.shopUse(shop, 'heart');
+      if (!nextH) return;
+      shop = nextH;
+      saveShop();
+      R.lives = R.max;
+      sfx('heart');
+      showToast(t.toastHeart);
+      renderHud();
+      return;
+    }
+    if (id === 'extra') {
+      if (R.max >= 4) return;
+      var nextE = C.shopUse(shop, 'extra');
+      if (!nextE) return;
+      shop = nextE;
+      saveShop();
+      R.max = 4;
+      R.lives = Math.min(4, R.lives + 1);
+      sfx('heart');
+      showToast(t.toastExtra);
+      renderHud();
+      var gh = $('hearts').children[R.lives - 1];
+      if (gh) {
+        replay(gh, 'gain');
+        setTimeout(function () { gh.classList.remove('gain'); }, 800);
+      }
+      return;
+    }
+    if (id === 'x2') {
+      if (R.x2) return;
+      var nextX = C.shopUse(shop, 'x2');
+      if (!nextX) return;
+      shop = nextX;
+      saveShop();
+      R.x2 = true;
+      sfx('combo');
+      showToast(t.toastX2);
+      renderPowers();
+    }
+  }
+  function renderRevive(note) {
+    if (!reviveOpen) return;
+    setText($('reviveTx'), note || t.reviveTx);
+    var go = $('reviveGo');
+    var has = shop && shop.inv && shop.inv.heart > 0;
+    var spec = shopItem('heart');
+    setText(go, has ? t.useHeart.replace('%s', String(shop.inv.heart)) : t.buyHeart.replace('%s', String(spec.price)));
+    var busy = !!buying.heart;
+    go.disabled = busy;
+    go.classList.toggle('busy', busy);
+    $('reviveNo').disabled = busy;
+  }
+  function openRevive() {
+    if (reviveOpen || !R || R.over || R.mode !== 'solo') return;
+    reviveOpen = true;
+    renderRevive();
+    $('reviveDlg').hidden = false;
+    syncClock();
+  }
+  function closeRevive() {
+    if (!reviveOpen) return;
+    reviveOpen = false;
+    $('reviveDlg').hidden = true;
+    syncClock();
+  }
+  function reviveSuccess() {
+    if (!R || R.over) { closeRevive(); return; }
+    R.lives = R.max;
+    closeRevive();
+    sfx('heart');
+    showToast(t.toastHeart);
+    renderHud();
+  }
+  function onReviveGo() {
+    if (!reviveOpen || !R || R.over || buying.heart) return;
+    if (shop.inv.heart > 0) {
+      var next = C.shopUse(shop, 'heart');
+      if (!next) return;
+      shop = next;
+      saveShop();
+      reviveSuccess();
+      return;
+    }
+    buy('heart').then(function (res) {
+      if (!reviveOpen || !R || R.over) return;
+      if (res && res.ok) {
+        var next = C.shopUse(shop, 'heart');
+        if (next) {
+          shop = next;
+          saveShop();
+        }
+        reviveSuccess();
+      } else {
+        renderRevive((res && res.msg) || t.payFail);
+      }
+    });
+  }
+  function onReviveNo() {
+    if (!reviveOpen || buying.heart) return;
+    closeRevive();
+    if (R && !R.over) lineLost();
+  }
+
   function applyHost() {
     var u = usion();
     var lg = '';
@@ -1381,6 +1888,8 @@
     els = doc.querySelectorAll('[data-ta]');
     for (i = 0; i < els.length; i++) els[i].setAttribute('aria-label', t[els[i].getAttribute('data-ta')]);
     if (R) renderHud();
+    if (shopOpen) renderShop();
+    if (reviveOpen) renderRevive();
     if (pickerOpen) {
       renderGrid($('pkList'), $('pkQ').value, null, null, { multi: true });
       renderPickerFoot();
@@ -1399,6 +1908,16 @@
     boardEl = doc.querySelector('.board');
     boardNext = boardEl.nextSibling;
     $('lbBtn').addEventListener('click', openBoard);
+    if ($('shopBtn')) $('shopBtn').addEventListener('click', function () { openShop(); });
+    if ($('endShop')) $('endShop').addEventListener('click', function () { openShop(); });
+    if ($('shopX')) $('shopX').addEventListener('click', closeShop);
+    if ($('shopDlg')) $('shopDlg').addEventListener('click', function (e) { if (e.target === $('shopDlg')) closeShop(); });
+    if ($('powers')) $('powers').addEventListener('click', function (e) {
+      var b = e.target.closest('button.pw');
+      if (b) usePower(b.getAttribute('data-pw'));
+    });
+    if ($('reviveGo')) $('reviveGo').addEventListener('click', onReviveGo);
+    if ($('reviveNo')) $('reviveNo').addEventListener('click', onReviveNo);
     $('skipBtn').addEventListener('click', skip);
     $('boardX').addEventListener('click', closeBoard);
     $('boardDlg').addEventListener('click', function (e) { if (e.target === $('boardDlg')) closeBoard(); });
@@ -1431,7 +1950,7 @@
     doc.addEventListener('touchend', onUnlock, { capture: true, passive: true });
     doc.addEventListener('click', onUnlock, { capture: true, passive: true });
     doc.addEventListener('touchstart', noop, { passive: true });
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePicker(); closeBoard(); } });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePicker(); closeBoard(); closeShop(); } });
     doc.addEventListener('contextmenu', function (e) { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
   }
 
@@ -1441,6 +1960,8 @@
     bind();
     loadMute();
     loadCount();
+    loadShop();
+    wireWallet();
     applyHost();
     renderHud();
     if (C && GROUPS.length) {
@@ -1463,12 +1984,17 @@
   }
   function onInit(cfg) {
     var u = usion();
+    var prevUser = userId;
     hostReady = true;
     try { userId = (u && u.user && typeof u.user.getId === 'function' && Usion.user.getId()) || (cfg && cfg.userId) || null; } catch (e) { userId = null; }
     if (!started) { launch(cfg); return; }
     seenP = {};
     loadMute();
     loadCount();
+    if (userId !== prevUser) loadShop();
+    else retryPendingShop();
+    wireWallet();
+    refreshBalance();
     if (current && !current.saved && current.uid !== userId) {
       current = null;
       renderSave();
@@ -1515,7 +2041,7 @@
     groups: function () { return SORTED.slice(); },
     screen: screen,
     state: function () {
-      return { screen: scr, groupId: R ? R.g.id : null, q: R ? R.i : -1, lives: R ? R.lives : C.LIVES, score: R ? R.score : 0, total: R ? R.qs.length : 0, n: roundN };
+      return { screen: scr, groupId: R ? R.g.id : null, q: R ? R.i : -1, lives: R ? R.lives : C.LIVES, max: R ? R.max : C.LIVES, score: R ? R.score : 0, total: R ? R.qs.length : 0, n: roundN, x2: !!(R && R.x2) };
     },
     current: function () { return R && R.i >= 0 && R.i < R.qs.length ? R.qs[R.i] : null; },
     music: function () {

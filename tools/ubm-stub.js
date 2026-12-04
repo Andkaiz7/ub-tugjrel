@@ -12,7 +12,10 @@
   var uid = param('uid', 'u_test');
   var mode = param('mode', 'single');
   var room = mode === 'multiplayer' ? param('room', 'r1') : '';
-  var calls = { submit: [], profile: [], invite: 0, report: [], sync: 0, actions: [], cloud: [] };
+  var calls = { submit: [], profile: [], invite: 0, report: [], sync: 0, actions: [], cloud: [], pay: [] };
+  var balance = 1000;
+  var paySeq = 0;
+  var balCb = null;
   var fcloud = {};
   var scloud = {
     'top:10': [{ u: 'u9', n: 'Top', s: 1500 }, { u: 'u8', n: 'Номин', s: 1462 }]
@@ -142,6 +145,18 @@
       get: function (k) { return Promise.resolve(k in store ? JSON.parse(JSON.stringify(store[k])) : null); },
       set: function (k, v) { store[k] = JSON.parse(JSON.stringify(v)); persist(); return Promise.resolve(true); },
       remove: function (k) { delete store[k]; persist(); return Promise.resolve(true); }
+    },
+    wallet: {
+      getBalance: function () { return Promise.resolve(balance); },
+      requestPayment: function (amount, reason, opts) {
+        calls.pay.push({ amount: amount, reason: reason, opts: opts });
+        if (param('pay', '') === 'no') return Promise.reject({ code: 'CANCELLED' });
+        paySeq++;
+        balance = Math.max(0, balance - (Number(amount) || 0));
+        if (typeof balCb === 'function') setTimeout(function () { balCb(balance); }, 0);
+        return Promise.resolve({ success: true, receiptToken: 'rt-' + paySeq, newBalance: balance });
+      },
+      onBalanceChange: function (cb) { balCb = cb; }
     },
     cloud: {
       friends: {
