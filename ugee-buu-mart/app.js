@@ -96,7 +96,6 @@
   var endActs = [];
   var routes = [];
   var routed = false;
-  var gates = [];
   var perks = {};
   var pickCb = null;
   var endRes = null;
@@ -800,14 +799,7 @@
       if (seq === soloSeq && res[0]) playSolo(res[0], res[1]);
     });
   }
-  function gated(g, n) {
-    for (var i = 0; i < gates.length; i++) {
-      try { if (gates[i](g, n) === true) return true; } catch (e) { root.setTimeout(function () { throw e; }); }
-    }
-    return false;
-  }
   function playSolo(g, n) {
-    if (g && gated(g, n)) return Promise.resolve();
     var seq = ++soloSeq;
     var count = n != null ? validCount(n) : roundN;
     return loadAllSeen(g).then(function (seenIds) {
@@ -1406,7 +1398,6 @@
         b.appendChild(av);
         if (multi) b.appendChild(checkBadge());
         b.appendChild(el('span', 'nm' + (/[^\s.,()]{11,}/.test(g.name) ? ' sm' : ''), g.name));
-        emit('card', b, g);
         b.addEventListener('click', function () {
           if (multi) togglePick(g, b);
           else onPick(g);
@@ -2176,7 +2167,6 @@
       if (shopOpen) renderShop();
       return true;
     },
-    addGate: function (fn) { if (typeof fn === 'function') gates.push(fn); },
     setPerk: function (k, v) { perks[k] = v; if (started) renderHud(); },
     perk: function (k) { return perks[k]; },
     renderShop: function () { if (shopOpen) renderShop(); },
