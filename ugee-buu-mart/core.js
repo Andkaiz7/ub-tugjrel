@@ -7,6 +7,9 @@
   var LIVES = 3;
   var SPEED_MS = 15000;
   var COMBO_STEP = 3;
+  var SHOP_ITEMS = ["hint", "heart", "extra", "x2", "freeze"];
+  var SHOP_CAP = 99;
+  var SHOP_DONE_MAX = 50;
   var NORM_RE = /^[.,!?;:"'«»()…–—-]+|[.,!?;:"'«»()…–—-]+$/g;
 
   function rng(seed) {
@@ -357,6 +360,87 @@
     return rows;
   }
 
+  function shopEmpty() {
+    var inv = {};
+    for (var i = 0; i < SHOP_ITEMS.length; i++) inv[SHOP_ITEMS[i]] = 0;
+    return { inv: inv, pend: [], done: [] };
+  }
+
+  function cleanShopInt(v, min, max) {
+    if (typeof v !== "number" || !isFinite(v) || v < min) return 0;
+    var n = Math.floor(v);
+    return n > max ? max : n;
+  }
+
+  function shopClean(raw) {
+    var out = shopEmpty();
+    if (!raw || typeof raw !== "object") return out;
+    if (raw.inv && typeof raw.inv === "object") {
+      for (var i = 0; i < SHOP_ITEMS.length; i++) {
+        var k = SHOP_ITEMS[i];
+        out.inv[k] = cleanShopInt(raw.inv[k], 0, SHOP_CAP);
+      }
+    }
+    var seenDone = {};
+    if (Array.isArray(raw.done)) {
+      for (var i = 0; i < raw.done.length; i++) {
+        var d = raw.done[i];
+        if (typeof d === "string" && d.length > 0 && !seenDone[d]) {
+          seenDone[d] = true;
+          out.done.push(d);
+        }
+      }
+      if (out.done.length > SHOP_DONE_MAX) out.done = out.done.slice(-SHOP_DONE_MAX);
+    }
+    var seenPend = {};
+    if (Array.isArray(raw.pend)) {
+      for (var i = 0; i < raw.pend.length; i++) {
+        var p = raw.pend[i];
+        if (typeof p === "string") {
+          if (p.length > 0 && !seenPend[p]) {
+            seenPend[p] = true;
+            out.pend.push(p);
+          }
+          continue;
+        }
+        if (!p || typeof p !== "object") continue;
+        if (typeof p.tok !== "string" || !p.tok || seenPend[p.tok]) continue;
+        if (SHOP_ITEMS.indexOf(p.item) < 0) continue;
+        var qty = cleanShopInt(p.qty, 1, SHOP_CAP);
+        if (qty <= 0) continue;
+        seenPend[p.tok] = true;
+        out.pend.push({ tok: p.tok, item: p.item, qty: qty });
+      }
+    }
+    return out;
+  }
+
+  function shopGrant(state, tok, item, qty) {
+    var next = shopClean(state);
+    if (typeof tok !== "string" || !tok || SHOP_ITEMS.indexOf(item) < 0) return next;
+    var q = cleanShopInt(qty, 1, SHOP_CAP);
+    if (q <= 0) return next;
+    var filteredPend = [];
+    for (var i = 0; i < next.pend.length; i++) {
+      var p = next.pend[i];
+      if (typeof p === "string" ? p !== tok : p.tok !== tok) filteredPend.push(p);
+    }
+    next.pend = filteredPend;
+    if (next.done.indexOf(tok) >= 0) return next;
+    next.inv[item] = Math.min(SHOP_CAP, next.inv[item] + q);
+    next.done.push(tok);
+    if (next.done.length > SHOP_DONE_MAX) next.done = next.done.slice(-SHOP_DONE_MAX);
+    return next;
+  }
+
+  function shopUse(state, item) {
+    if (SHOP_ITEMS.indexOf(item) < 0) return null;
+    var next = shopClean(state);
+    if (next.inv[item] <= 0) return null;
+    next.inv[item] -= 1;
+    return next;
+  }
+
   var UBMCore = {
     SCHEDULE: SCHEDULE,
     COUNTS: COUNTS,
@@ -364,6 +448,7 @@
     LIVES: LIVES,
     SPEED_MS: SPEED_MS,
     COMBO_STEP: COMBO_STEP,
+    SHOP_ITEMS: SHOP_ITEMS,
     rng: rng,
     seedOf: seedOf,
     words: words,
@@ -378,7 +463,11 @@
     comboMul: comboMul,
     refills: refills,
     maxScore: maxScore,
-    standings: standings
+    standings: standings,
+    shopEmpty: shopEmpty,
+    shopClean: shopClean,
+    shopGrant: shopGrant,
+    shopUse: shopUse
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = UBMCore;
