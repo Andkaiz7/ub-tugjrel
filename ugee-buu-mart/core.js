@@ -433,6 +433,12 @@
     return next;
   }
 
+  function shopRegister(id) {
+    if (typeof id !== "string" || !/^[a-z0-9_]{1,24}$/.test(id)) return false;
+    if (SHOP_ITEMS.indexOf(id) < 0) SHOP_ITEMS.push(id);
+    return true;
+  }
+
   function shopUse(state, item) {
     if (SHOP_ITEMS.indexOf(item) < 0) return null;
     var next = shopClean(state);
@@ -467,7 +473,8 @@
     shopEmpty: shopEmpty,
     shopClean: shopClean,
     shopGrant: shopGrant,
-    shopUse: shopUse
+    shopUse: shopUse,
+    shopRegister: shopRegister
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = UBMCore;
