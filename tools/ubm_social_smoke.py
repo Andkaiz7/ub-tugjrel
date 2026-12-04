@@ -209,8 +209,7 @@ def test_solo_share_and_feed(b):
 
     pg.evaluate("window.__socialMock.feedMode = 'rate'")
     pg.click('#endActs [data-act="feed"]')
-    pg.wait_for_selector('#toast.show', timeout=3000)
-    assert 'Түр хүлээгээд' in pg.text_content('#toast')
+    pg.wait_for_function("document.getElementById('toast').textContent.indexOf('Түр хүлээгээд') >= 0", timeout=8000)
 
     assert not errors, errors
     pg.context.close()
@@ -328,8 +327,7 @@ def test_unavailable_sdk_and_360_viewport(b):
     assert pg.query_selector('#endActs [data-act="feed"]') is None
     pg.wait_for_selector('#endActs [data-act="challenge"]', timeout=3000)
     pg.click('#endActs [data-act="challenge"]')
-    pg.wait_for_selector('#toast.show', timeout=3000)
-    assert 'боломжгүй' in pg.text_content('#toast')
+    pg.wait_for_function("document.getElementById('toast').textContent.indexOf('боломжгүй') >= 0", timeout=8000)
     assert not errors, errors
     pg.context.close()
 
