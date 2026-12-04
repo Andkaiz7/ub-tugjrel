@@ -90,6 +90,11 @@
   var balance = null;
   var walletWired = false;
   var toastTimer = 0;
+  var hooks = {};
+  var modes = [];
+  var endActs = [];
+  var routes = [];
+  var routed = false;
   var pickCb = null;
   var endRes = null;
   var current = null;
@@ -748,6 +753,7 @@
     }
     closePicker(true);
     renderPowers();
+    emit('screen', name);
     return scr;
   }
 
@@ -762,7 +768,24 @@
   }
   function elapsed() { return Math.max(0, Math.round((R.pausedAt || clock()) - R.t0)); }
 
+  function emit(evt) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    (hooks[evt] || []).slice().forEach(function (fn) { call.apply(null, [fn].concat(args)); });
+  }
+  function launchPath() {
+    try { return String((usion() && Usion.getLaunchParams && (Usion.getLaunchParams() || {}).path) || ''); } catch (e) { return ''; }
+  }
+  function runRoutes(path) {
+    for (var i = 0; i < routes.length; i++) {
+      try { if (routes[i](path || '') === true) return true; } catch (e) { root.setTimeout(function () { throw e; }); }
+    }
+    return false;
+  }
   function solo() {
+    if (!routed) {
+      routed = true;
+      if (runRoutes(launchPath())) return Promise.resolve();
+    }
     var seq = ++soloSeq;
     return Promise.all([autoGroup(), loadCount()]).then(function (res) {
       if (seq === soloSeq && res[0]) playSolo(res[0], res[1]);
@@ -797,7 +820,7 @@
       g: g, qs: o.qs, n: o.n != null ? validCount(o.n) : o.qs.length, mode: race ? 'race' : 'solo', onLine: o.onLine, onEnd: o.onEnd,
       i: from - 1, max: C.LIVES, lives: o.lives > 0 ? Math.min(C.LIVES, o.lives | 0) : C.LIVES,
       score: Math.max(0, o.score | 0), lines: Math.max(0, o.lines | 0), streak: Math.max(0, o.streak | 0),
-      miss: false, x2: false, shield: false, filled: 0, used: [], lock: false, over: false,
+      miss: false, x2: false, shield: false, filled: 0, used: [], lock: false, over: false, noPowers: !!o.noPowers, tag: o.tag || '',
       t0: 0, pausedAt: 0, timer: 0
     };
     screen('round');
@@ -884,7 +907,7 @@
       return;
     }
     if (b.classList.contains('bad')) return;
-    if (R.mode === 'solo' && C.comboMul(R.streak) > 1 && !R.miss && !R.shield && shop && shop.inv && shop.inv.freeze > 0) {
+    if (R.mode === 'solo' && !R.noPowers && C.comboMul(R.streak) > 1 && !R.miss && !R.shield && shop && shop.inv && shop.inv.freeze > 0) {
       var nextF = C.shopUse(shop, 'freeze');
       if (nextF) {
         shop = nextF;
@@ -908,7 +931,7 @@
       setTimeout(function () { h.classList.remove('lose'); }, 700);
     }
     if (R.lives <= 0) {
-      if (R.mode === 'solo') openRevive();
+      if (R.mode === 'solo' && !R.noPowers) openRevive();
       else lineLost();
     }
   }
@@ -944,6 +967,7 @@
       sfx('heart');
     }
     call(r.onLine, r.i, true, ms, r.lives, clean);
+    emit('line', { i: r.i, ok: true, ms: ms, clean: clean, score: r.score, lives: r.lives, tag: r.tag });
     r.timer = setTimeout(function () { if (R === r && !r.over) nextQ(); }, NEXT_MS);
   }
   function revealRest(then) {
@@ -959,6 +983,7 @@
       ss[k].className = 'slot miss';
     }
     call(r.onLine, r.i, false, ms, r.lives, false);
+    emit('line', { i: r.i, ok: false, ms: ms, clean: false, score: r.score, lives: r.lives, tag: r.tag });
     r.timer = setTimeout(function () { if (R === r && !r.over) then(); }, LOST_MS);
   }
   function lineLost() { revealRest(finish); }
@@ -971,8 +996,10 @@
     var res = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       uid: userId, mode: r.mode, gid: r.g.id, n: r.n || r.qs.length, score: r.score, lives: r.lives, max: r.max || C.LIVES, lines: r.lines,
-      answered: Math.min(r.i + 1, r.qs.length), total: r.qs.length
+      answered: Math.min(r.i + 1, r.qs.length), total: r.qs.length,
+      ids: r.qs.map(function (q) { return q.id; }), tag: r.tag
     };
+    emit('finish', res);
     if (typeof r.onEnd === 'function') call(r.onEnd, res);
     else showEnd(res);
   }
@@ -990,12 +1017,17 @@
     if (!(res.lives <= 0) && res.lines >= res.total && res.lives >= maxL) launchConfetti();
     countUp($('endScore'), res.score || 0);
     renderGrid($('endPk'), '', function (g) { pickSolo(g, roundN); });
-    if (current !== res) {
+    $('end').classList.toggle('noBoard', !!res.noBoard);
+    $('saveRow').hidden = !!res.noBoard;
+    if (current !== res && !res.noBoard) {
       current = res;
       renderSave();
       submitScore(res, function () { if (res === current) renderSave(); });
     }
-    loadBoard();
+    if (!res.noBoard) loadBoard();
+    renderEndActs();
+    renderModes();
+    emit('end', res);
   }
   function renderEnd() {
     var r = endRes;
@@ -1398,6 +1430,7 @@
     $('pkQ').value = '';
     renderGrid($('pkList'), '', null, null, { multi: true });
     renderPickerFoot();
+    renderModes();
     $('pkList').scrollTop = 0;
     $('picker').hidden = false;
     syncClock();
@@ -1444,7 +1477,70 @@
   }
   function saveShop() {
     shopDirty = true;
-    return sSet(KEY_SHOP, shop);
+    var p = sSet(KEY_SHOP, shop);
+    emit('shop', shop.inv);
+    return p;
+  }
+  function addShopItem(spec) {
+    if (!spec || !C.shopRegister(spec.id) || shopItem(spec.id)) return false;
+    SHOP.push(spec);
+    if (shop && shop.inv && !(spec.id in shop.inv)) shop.inv[spec.id] = 0;
+    if (shopOpen) renderShop();
+    return true;
+  }
+  function shopCount(id) { return shop && shop.inv ? (shop.inv[id] | 0) : 0; }
+  function shopTake(id) {
+    var next = C.shopUse(shop, id);
+    if (!next) return false;
+    shop = next;
+    saveShop();
+    renderPowers();
+    if (shopOpen) renderShop();
+    return true;
+  }
+  function modeBtn(m, inPicker) {
+    var b = el('button', 'btn2 mode');
+    b.type = 'button';
+    b.setAttribute('data-mode', m.id);
+    if (m.ic) b.appendChild(svgIcon(m.ic));
+    b.appendChild(el('span', '', t[m.labelKey] || m.labelKey));
+    b.addEventListener('click', function () {
+      if (inPicker) closePicker(true);
+      call(m.run);
+    });
+    return b;
+  }
+  function renderModes() {
+    [['pkModes', true], ['endModes', false]].forEach(function (x) {
+      var box = $(x[0]);
+      if (!box) return;
+      box.textContent = '';
+      modes.forEach(function (m) { box.appendChild(modeBtn(m, x[1])); });
+      box.hidden = !modes.length;
+    });
+  }
+  function renderEndActs() {
+    var box = $('endActs');
+    if (!box) return;
+    box.textContent = '';
+    var res = endRes;
+    endActs.forEach(function (a) {
+      if (!res || (typeof a.when === 'function' && !a.when(res))) return;
+      var b = el('button', 'btn2 act' + (a.cls ? ' ' + a.cls : ''), t[a.labelKey] || a.labelKey);
+      b.type = 'button';
+      b.setAttribute('data-act', a.id);
+      b.addEventListener('click', function () { call(a.run, res, b); });
+      box.appendChild(b);
+    });
+    box.hidden = !box.children.length;
+  }
+  function roundFromIds(g, list, seed) {
+    if (typeof g === 'string') g = groupById(g);
+    if (!g || !Array.isArray(list)) return [];
+    var at = {};
+    g.songs.forEach(function (song, s) { song.x.forEach(function (x, e) { at[x[0]] = { s: s, e: e, id: x[0] }; }); });
+    var refs = list.map(function (id) { return at[id]; }).filter(Boolean);
+    return C.round(g, refs, C.rng((seed >>> 0) || 1));
   }
   function removePend(state, tok) {
     var next = C.shopClean(state);
@@ -1671,6 +1767,10 @@
         var btn = el('button', 'buy', String(spec.price));
         row.setAttribute('data-item', spec.id);
         ic.appendChild(svgIcon(spec.ic));
+        if (spec.unlock && (shop.inv[spec.id] | 0) > 0) {
+          own.textContent = '✓';
+          btn.disabled = true;
+        }
         tx.appendChild(el('b', '', t[spec.nameKey]));
         tx.appendChild(el('small', '', t[spec.descKey] + ' · ×' + spec.qty));
         btn.type = 'button';
@@ -1714,7 +1814,7 @@
   function renderPowers() {
     var bar = $('powers');
     if (!bar) return;
-    var show = !!(scr === 'round' && R && R.mode === 'solo' && !R.over);
+    var show = !!(scr === 'round' && R && R.mode === 'solo' && !R.over && !R.noPowers);
     bar.hidden = !show;
     if (!show) return;
     var bs = bar.querySelectorAll('button.pw');
@@ -1891,6 +1991,8 @@
     if (R) renderHud();
     if (shopOpen) renderShop();
     if (reviveOpen) renderRevive();
+    renderModes();
+    if (scr === 'end') renderEndActs();
     if (pickerOpen) {
       renderGrid($('pkList'), $('pkQ').value, null, null, { multi: true });
       renderPickerFoot();
@@ -1933,6 +2035,7 @@
     $('pkGo').addEventListener('click', confirmPicker);
     $('endQ').addEventListener('input', function () { renderGrid($('endPk'), $('endQ').value, function (g) { pickSolo(g, roundN); }); });
     $('again').addEventListener('click', function () {
+      if (endRes && typeof endRes.again === 'function') { call(endRes.again); return; }
       var g = endRes && groupById(endRes.gid);
       if (g) playSolo(g, roundN);
     });
@@ -1963,6 +2066,9 @@
     loadCount();
     loadShop();
     wireWallet();
+    try {
+      if (usion() && typeof Usion.onHostNavigate === 'function') Usion.onHostNavigate(function (p) { runRoutes(typeof p === 'string' ? p : (p && p.path) || ''); });
+    } catch (e) {}
     applyHost();
     renderHud();
     if (C && GROUPS.length) {
@@ -2034,6 +2140,27 @@
     avatar: function (e, g) { paintAv(e, g); },
     openProfile: openProfile,
     startRound: startRound,
+    on: function (evt, fn) { if (typeof fn === 'function') (hooks[evt] = hooks[evt] || []).push(fn); },
+    addMode: function (m) { if (m && m.id && typeof m.run === 'function') { modes.push(m); renderModes(); } },
+    addEndAction: function (a) { if (a && a.id && typeof a.run === 'function') endActs.push(a); },
+    addRoute: function (fn) { if (typeof fn === 'function') routes.push(fn); },
+    route: function (path) { return runRoutes(path); },
+    addShopItem: function (spec) { return addShopItem(spec); },
+    shopCount: function (id) { return shopCount(id); },
+    shopUse: function (id) { return shopTake(id); },
+    openShop: function (id) { openShop(id); },
+    buy: function (id) { return buy(id); },
+    toast: function (s) { showToast(s); },
+    sfx: function (cue) { sfx(cue); },
+    store: { get: function (k, ms) { return sGet(k, ms); }, set: function (k, v) { return sSet(k, v); } },
+    seen: function (gid) { return loadSeen(gid).then(function (x) { return x.ids.slice(); }); },
+    excerpts: function (g) { return excerpts(g); },
+    media: { img: function (gid) { return mediaImg(gid); }, pre: function (gid, song) { return mediaPre(gid, song); } },
+    musicStop: function () { musicStop(); },
+    endRound: function () { if (R && !R.over) { clearTimeout(R.timer); finish(); } },
+    roundFromIds: roundFromIds,
+    playSolo: function (g, n) { return playSolo(g, n); },
+    closeDialogs: function () { closePicker(true); closeBoard(); closeShop(); },
     showEnd: showEnd,
     openPicker: openPicker,
     closePicker: closePicker,
@@ -2042,7 +2169,7 @@
     groups: function () { return SORTED.slice(); },
     screen: screen,
     state: function () {
-      return { screen: scr, groupId: R ? R.g.id : null, q: R ? R.i : -1, lives: R ? R.lives : C.LIVES, max: R ? R.max : C.LIVES, score: R ? R.score : 0, total: R ? R.qs.length : 0, n: roundN, x2: !!(R && R.x2) };
+      return { screen: scr, mode: R ? R.mode : null, tag: R ? R.tag : '', over: !!(R && R.over), lines: R ? R.lines : 0, groupId: R ? R.g.id : null, q: R ? R.i : -1, lives: R ? R.lives : C.LIVES, max: R ? R.max : C.LIVES, score: R ? R.score : 0, total: R ? R.qs.length : 0, n: roundN, x2: !!(R && R.x2) };
     },
     current: function () { return R && R.i >= 0 && R.i < R.qs.length ? R.qs[R.i] : null; },
     music: function () {
