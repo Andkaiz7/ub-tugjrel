@@ -1,0 +1,40 @@
+#blitzBar{flex:none;width:calc(100% - 16px);max-width:540px;margin:4px auto 2px;padding:7px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(27,19,74,.88),rgba(13,10,44,.92));border:1px solid rgba(34,211,238,.36);box-shadow:0 8px 22px rgba(3,3,20,.42),0 0 18px rgba(34,211,238,.12),inset 0 1px 0 rgba(255,255,255,.14);transition:border-color .2s ease-out,box-shadow .2s ease-out}
+#blitzBar.urgent{border-color:rgba(255,77,121,.78);box-shadow:0 8px 24px rgba(225,29,72,.32),0 0 20px rgba(255,77,121,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.blitz-row{display:flex;align-items:center;gap:10px;min-width:0}
+.blitz-ic{flex:none;width:19px;height:19px;color:var(--cyan);filter:drop-shadow(0 0 8px rgba(34,211,238,.6));transition:color .2s ease-out,filter .2s ease-out}
+.blitz-ic svg{width:100%;height:100%}
+#blitzBar.urgent .blitz-ic{color:var(--heart);filter:drop-shadow(0 0 9px rgba(255,77,121,.8))}
+.blitz-track{flex:1;min-width:0;height:10px;border-radius:999px;background:rgba(5,5,24,.72);border:1px solid rgba(167,139,250,.24);overflow:hidden}
+.blitz-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet) 58%,var(--g2));box-shadow:0 0 12px rgba(34,211,238,.5);transition:width .11s linear}
+#blitzBar.urgent .blitz-fill{background:linear-gradient(90deg,#ff4d79,#fb7185 60%,var(--g2));box-shadow:0 0 14px rgba(255,77,121,.68)}
+.blitz-readout{position:relative;flex:none;min-width:52px;text-align:right}
+.blitz-sec{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:1px;font-variant-numeric:tabular-nums;line-height:1}
+.blitz-num{font-weight:900;font-size:24px;color:var(--g1);text-shadow:0 0 14px rgba(34,211,238,.45);transition:color .2s ease-out,text-shadow .2s ease-out}
+.blitz-unit{font-weight:800;font-size:12.5px;color:var(--mut)}
+#blitzBar.urgent .blitz-num{color:#ffd0da;text-shadow:0 0 16px rgba(255,77,121,.85)}
+.blitz-pop{position:absolute;right:0;top:-18px;font-weight:900;font-size:15px;color:var(--ok);text-shadow:0 2px 8px rgba(5,150,105,.75);opacity:0;pointer-events:none;white-space:nowrap}
+.blitz-pop.go{animation:blitzPop .75s ease-out}
+@keyframes blitzPop{0%{opacity:0;transform:translateY(8px) scale(.75)}25%{opacity:1;transform:translateY(-2px) scale(1.1)}100%{opacity:0;transform:translateY(-18px) scale(.95)}}
+@keyframes blitzPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.blitz-end{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:22px;background:linear-gradient(180deg,rgba(24,16,70,.84),rgba(12,9,42,.9));border:1px solid var(--line);box-shadow:0 16px 40px rgba(3,3,20,.4),inset 0 1px 0 rgba(255,255,255,.12);text-align:left}
+.blitz-best-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 4px}
+.blitz-best{display:flex;align-items:baseline;gap:6px;font-weight:800;font-size:14px;color:var(--mut)}
+.blitz-best b{font-weight:900;font-size:18px;color:var(--g2);font-variant-numeric:tabular-nums}
+.blitz-badge{padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,rgba(255,212,77,.28),rgba(236,72,153,.28));border:1px solid rgba(255,212,77,.72);color:var(--g1);font-weight:900;font-size:12.5px;box-shadow:0 0 14px rgba(255,212,77,.28)}
+.blitz-fhead{padding:2px 4px 0;font-weight:900;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.blitz-flist{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto}
+.blitz-empty{padding:12px 6px;text-align:center;color:var(--mut);font-size:13.5px;font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  #blitzBar.urgent .blitz-sec{animation:blitzPulse .55s ease-in-out infinite alternate}
+}
+@media (max-height:660px){
+  #blitzBar{margin:2px auto;padding:5px 10px}
+  .blitz-num{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){
+  #blitzBar,.blitz-ic,.blitz-fill,.blitz-num,.blitz-pop,.blitz-sec{transition-duration:1ms!important;animation:none!important}
+}
+@media (forced-colors:active){
+  #blitzBar,.blitz-track,.blitz-end{border:1px solid ButtonBorder}
+  .blitz-fill{background:Highlight}
+}
