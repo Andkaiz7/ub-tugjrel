@@ -1,0 +1,47 @@
+[data-mode="remind"]{border-color:rgba(34,211,238,.45);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(139,92,246,.18));color:#cffafe;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+[data-mode="remind"] svg{color:var(--cyan)}
+#remindDlg{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(48px + env(safe-area-inset-top));background:rgba(4,4,20,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .18s ease-out}
+#remindDlg .sheet{height:auto;max-height:86%;padding-right:calc(14px + env(safe-area-inset-right));padding-bottom:calc(16px + env(safe-area-inset-bottom));border-top:1.5px solid rgba(34,211,238,.56);box-shadow:0 -16px 50px rgba(3,3,20,.74),0 -4px 30px rgba(34,211,238,.18),inset 0 1px 0 rgba(34,211,238,.36)}
+.remind-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:2px 0 6px}
+.remind-hero{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:radial-gradient(120% 100% at 0% 0%,rgba(34,211,238,.18),transparent 62%),linear-gradient(160deg,rgba(28,22,80,.92),rgba(14,11,46,.96));border:1px solid rgba(34,211,238,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.remind-badge{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(180deg,#67e8f9 0%,#22d3ee 52%,#0891b2 100%);color:#062835;box-shadow:0 4px 0 #0e5a70,0 8px 18px rgba(34,211,238,.28),inset 0 1.5px 0 rgba(255,255,255,.85)}
+.remind-badge svg{width:25px;height:25px}
+.remind-explain{margin:0;flex:1;min-width:0;text-align:left;font-weight:700;font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.remind-state{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(167,139,250,.22);text-align:center}
+.remind-state.is-unconfigured{border-color:rgba(255,212,77,.32);background:rgba(255,212,77,.07)}
+.remind-state.is-error{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}
+.remind-state-tx{margin:0;font-weight:700;font-size:14px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}
+.remind-retry{min-height:44px;min-width:120px}
+.remind-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(167,139,250,.24)}
+.remind-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.remind-row-tx{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left}
+.remind-row-lbl{font-weight:800;font-size:15px;color:var(--ink)}
+.remind-state-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-weight:800;font-size:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mut)}
+.remind-state-pill.is-on{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.52);color:#a7f3d0}
+.remind-switch{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:58px;min-height:44px;padding:6px 2px;border-radius:999px;transition:opacity .15s}
+.remind-switch:disabled{opacity:.55;cursor:default}
+.remind-track{position:relative;display:block;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.16);border:1.5px solid rgba(176,162,255,.35);box-shadow:inset 0 2px 5px rgba(3,3,20,.45);transition:background .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out}
+.remind-thumb{position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#f8fafc;box-shadow:0 2px 6px rgba(3,3,20,.45);transition:transform .18s cubic-bezier(.2,.9,.3,1.2)}
+.remind-switch.is-on .remind-track{background:linear-gradient(135deg,#22d3ee,#34d399);border-color:rgba(167,243,208,.75);box-shadow:0 0 14px rgba(34,211,238,.36),inset 0 1px 0 rgba(255,255,255,.35)}
+.remind-switch.is-on .remind-thumb{transform:translateX(24px);background:#fff}
+.remind-switch.busy .remind-thumb{opacity:.5}
+.remind-next{margin:0;padding:8px 10px;border-radius:12px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.28);color:#cffafe;font-weight:800;font-size:13px;line-height:1.35;text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.remind-warn{margin:0;padding:8px 10px;border-radius:12px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.36);color:#fecdd3;font-weight:700;font-size:12.5px;line-height:1.35;text-align:left;overflow-wrap:anywhere}
+#remindNote{margin:2px 0 0;min-height:18px}
+.remind-prompt{display:flex;flex-direction:column;gap:10px;padding:13px 14px;border-radius:20px;text-align:left;background:radial-gradient(120% 90% at 0% 0%,rgba(34,211,238,.16),transparent 62%),linear-gradient(170deg,rgba(26,18,74,.9),rgba(13,10,44,.94));border:1px solid rgba(34,211,238,.42);box-shadow:0 12px 30px rgba(3,3,20,.42),0 0 20px rgba(34,211,238,.14),inset 0 1px 0 rgba(255,255,255,.16);animation:cardIn .28s cubic-bezier(.2,.8,.2,1)}
+.remind-prompt-copy{display:flex;flex-direction:column;gap:3px}
+.remind-prompt-title{font-weight:900;font-size:15.5px;line-height:1.3;color:var(--ink)}
+.remind-prompt-desc{font-weight:700;font-size:13px;line-height:1.35;color:var(--mut)}
+.remind-prompt-acts{display:flex;gap:8px;flex-wrap:wrap}
+.remind-prompt-on{position:relative;flex:1 1 120px;min-height:44px;background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 48%,var(--g3) 100%);color:var(--gT);border-color:rgba(255,212,77,.65);box-shadow:0 3px 0 var(--gE),0 6px 14px rgba(243,154,20,.26),inset 0 1.5px 0 rgba(255,255,255,.86)}
+.remind-prompt-on.busy{color:transparent;pointer-events:none}
+.remind-prompt-on.busy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2.5px solid rgba(50,21,0,.24);border-top-color:var(--gT);animation:spin .7s linear infinite}
+.remind-prompt-later{flex:0 1 auto;min-width:92px;min-height:44px;color:var(--mut)}
+@media (max-width:410px){
+  .remind-hero{padding:12px;gap:10px}
+  .remind-badge{width:44px;height:44px}
+  .remind-badge svg{width:22px;height:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  #remindDlg,.remind-prompt,.remind-thumb,.remind-track,.remind-prompt-on.busy::after{animation:none!important;transition-duration:1ms!important}
+}
