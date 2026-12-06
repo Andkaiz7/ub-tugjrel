@@ -21,22 +21,5 @@
   "leaderboard": {
     "enabled": true,
     "order": "desc"
-  },
-  "daily_reminder": {
-    "enabled": true,
-    "hour_utc": 11,
-    "minute_utc": 0,
-    "default_locale": "mn",
-    "messages": {
-      "mn": {
-        "title": "🔥 Streak-ээ бүү тасал",
-        "body": "Өнөөдрийн дууны сорилт хүлээж байна. Нэг тойрог тоглоод streak-ээ хадгалаарай."
-      },
-      "en": {
-        "title": "🔥 Keep your streak alive",
-        "body": "Today's song challenge is waiting. Play one round to keep your streak."
-      }
-    },
-    "path": "/daily"
   }
 }

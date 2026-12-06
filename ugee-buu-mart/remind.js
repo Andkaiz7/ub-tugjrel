@@ -290,7 +290,33 @@
     return t('remindErrGeneric');
   }
 
+  var serverReady = false;
+  var probedKey = '';
+
+  function noteServer(res) {
+    if (res && !res.stale) {
+      var ready = !!(res.ok && res.sub && res.sub.configured);
+      var known = res.ok || res.kind === 'not_configured';
+      if (known && ready !== serverReady) {
+        serverReady = ready;
+        syncModeButtons();
+      }
+    }
+    return res;
+  }
+
+  function probeServer() {
+    var key = 'u:' + (UBM.userId() || '');
+    if (!isAvailable() || probedKey === key) return;
+    probedKey = key;
+    apiFetch('GET');
+  }
+
   function apiFetch(method, bodyObj) {
+    return apiFetchRaw(method, bodyObj).then(noteServer);
+  }
+
+  function apiFetchRaw(method, bodyObj) {
     var cfg = getConfig();
     if (!cfg) return Promise.resolve({ ok: false, kind: 'unavailable', stale: false });
     var reqUid = UBM.userId();
@@ -423,7 +449,7 @@
   }
 
   function syncModeButtons() {
-    var hide = !isAvailable();
+    var hide = !isAvailable() || !serverReady;
     var btns = doc.querySelectorAll('[data-mode="remind"]');
     for (var i = 0; i < btns.length; i++) {
       btns[i].hidden = hide;
@@ -913,6 +939,7 @@
 
     UBM.on('screen', function (name) {
       handleUserChange();
+      probeServer();
       if (dlgOpen) closeSheet();
       if (name !== 'end') {
         endSeq++;
@@ -936,6 +963,7 @@
       if (typeof prevOnInit === 'function') prevOnInit.call(this, cfg);
       handleUserChange();
       syncModeButtons();
+      probeServer();
       if (dlgOpen) {
         if (!isAvailable()) closeSheet();
         else loadSheetStatus();
@@ -944,6 +972,7 @@
 
     lastUser = UBM.userId();
     ensureLocal();
+    probeServer();
   }
 
   init();

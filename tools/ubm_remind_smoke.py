@@ -207,7 +207,7 @@ def main_remind_flow(b):
     finish_round_to_end(pg)
     pg.wait_for_timeout(150)
     assert pg.locator('#remindCard').count() == 0
-    assert pg.is_visible('#endModes [data-mode="remind"]')
+    pg.wait_for_selector('#endModes [data-mode="remind"]', state='visible', timeout=3000)
     assert pg.evaluate("document.querySelector('#endModes [data-mode=\"remind\"]').getBoundingClientRect().height") >= 40
 
     pg.click('#again')
@@ -292,7 +292,7 @@ def denied_and_errors_flow(b):
 
     pg.click('#chip')
     pg.wait_for_selector('#picker:not([hidden])', timeout=2000)
-    assert pg.is_visible('#pkModes [data-mode="remind"]')
+    pg.wait_for_selector('#pkModes [data-mode="remind"]', state='visible', timeout=3000)
     pg.click('#pkModes [data-mode="remind"]')
     pg.wait_for_selector('#remindDlg:not([hidden])', timeout=3000)
     pg.wait_for_selector('#remindToggleCard:not([hidden])', timeout=3000)
@@ -310,15 +310,6 @@ def denied_and_errors_flow(b):
     pg.wait_for_function("document.getElementById('remindNote').textContent.indexOf('давхацлаа') >= 0", timeout=4000)
     assert pg.get_attribute('#remindToggle', 'aria-checked') == 'false'
 
-    api['mode'] = 'not_configured'
-    pg.click('#remindX')
-    pg.click('#chip')
-    pg.click('#pkModes [data-mode="remind"]')
-    pg.wait_for_selector('#remindDlg:not([hidden])', timeout=3000)
-    pg.wait_for_selector('#remindState.is-unconfigured:not([hidden])', timeout=3000)
-    assert 'тохируулаагүй' in pg.text_content('#remindStateTx')
-    assert pg.is_hidden('#remindToggleCard')
-
     api['mode'] = 'unavailable'
     pg.click('#remindX')
     pg.click('#chip')
@@ -332,6 +323,20 @@ def denied_and_errors_flow(b):
     pg.click('#remindRetry')
     pg.wait_for_selector('#remindToggleCard:not([hidden])', timeout=3000)
     assert pg.is_hidden('#remindState')
+
+    api['mode'] = 'not_configured'
+    pg.click('#remindX')
+    pg.click('#chip')
+    pg.click('#pkModes [data-mode="remind"]')
+    pg.wait_for_selector('#remindDlg:not([hidden])', timeout=3000)
+    pg.wait_for_selector('#remindState.is-unconfigured:not([hidden])', timeout=3000)
+    assert 'тохируулаагүй' in pg.text_content('#remindStateTx')
+    assert pg.is_hidden('#remindToggleCard')
+
+    pg.click('#remindX')
+    pg.click('#chip')
+    pg.wait_for_selector('#picker:not([hidden])', timeout=2000)
+    assert pg.is_hidden('#pkModes [data-mode="remind"]')
 
     js_errors = [e for e in errors if not e.startswith('Failed to load resource: the server responded with a status of ')]
     assert not js_errors, js_errors
@@ -359,6 +364,22 @@ def english_and_user_switch_flow(b):
     pg.click('#remindX')
 
     assert not errors, errors
+    pg.context.close()
+
+
+def server_unconfigured_flow(b):
+    api, attach = make_api_mock()
+    api['mode'] = 'not_configured'
+    pg, errors = new_page(b, {'width': 390, 'height': 844}, True, extra=make_extra(False), setup=attach)
+    wait_round(pg)
+    pg.wait_for_function("window.__remindPermLog !== undefined", timeout=2000)
+    pg.wait_for_timeout(600)
+    assert any(r['method'] == 'GET' for r in api['requests'])
+    pg.click('#chip')
+    pg.wait_for_selector('#picker:not([hidden])', timeout=2000)
+    assert pg.is_hidden('#pkModes [data-mode="remind"]')
+    js_errors = [e for e in errors if not e.startswith('Failed to load resource: the server responded with a status of ')]
+    assert not js_errors, js_errors
     pg.context.close()
 
 
@@ -411,6 +432,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     main_remind_flow(browser)
     denied_and_errors_flow(browser)
+    server_unconfigured_flow(browser)
     missing_config_and_small_viewport_flow(browser)
     english_and_user_switch_flow(browser)
     browser.close()
