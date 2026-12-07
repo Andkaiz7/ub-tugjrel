@@ -17,7 +17,7 @@
       payPend: 'Төлбөр баталгаажаагүй, дараа дахин шалгана', payRefund: 'Төлбөр буцаагдлаа',
       toastFreeze: 'Combo хамгаалагдлаа', toastHeart: 'Амь дүүрлээ', toastExtra: '4-р амь нэмэгдлээ', toastX2: 'Оноо ×2 идэвхэжлээ',
       pwHint: 'Туслах үг', pwHeart: 'Амь дүүргэх', pwExtra: 'Нэмэлт 4-р амь', pwX2: 'Хоёр дахин оноо', pwFreeze: 'Streak хадгалагч',
-      descHint: 'Дараагийн үгийг нөхнө', descHeart: 'Бүх амь дүүргэнэ', descExtra: 'Энэ үед 4 амьтай болно', descX2: 'Үе дуустал оноо ×2', descFreeze: 'Алдахад combo хадгална'
+      packDeal: '3 авбал 1 үнэгүй', pack: 'багц', descHint: 'Дараагийн үгийг нөхнө', descHeart: 'Бүх амь дүүргэнэ', descExtra: 'Энэ үед 4 амьтай болно', descX2: 'Үе дуустал оноо ×2', descFreeze: 'Алдахад combo хадгална'
     },
     en: {
       lives: 'Lives', score: 'Score', lines: 'lines', pick: 'Pick a singer', search: 'Search', packs: 'Packs',
@@ -34,7 +34,7 @@
       payPend: 'Payment unconfirmed, will check again later', payRefund: 'Payment refunded',
       toastFreeze: 'Combo protected', toastHeart: 'Lives refilled', toastExtra: '4th life added', toastX2: 'Double score active',
       pwHint: 'Hint', pwHeart: 'Full Hearts', pwExtra: 'Extra 4th Life', pwX2: 'Double Score', pwFreeze: 'Streak Shield',
-      descHint: 'Fills the next word', descHeart: 'Refills all lives', descExtra: '4 max lives this round', descX2: '2× points this round', descFreeze: 'Protects combo on a miss'
+      packDeal: 'Buy 3, get 1 free', pack: 'pack', descHint: 'Fills the next word', descHeart: 'Refills all lives', descExtra: '4 max lives this round', descX2: '2× points this round', descFreeze: 'Protects combo on a miss'
     }
   };
   var KEY_LAST = 'ubm:last';
@@ -43,13 +43,15 @@
   var KEY_MUTE = 'ubm:mute';
   var KEY_SHOP = 'ubm:shop';
   var SETTLE_URL = 'https://mobile.mongolai.mn/wallet/receipt/settle';
-  var SHOP = [
+  var SHOP = [].concat.apply([], [
     { id: 'hint', qty: 3, price: 100, ic: 'ic-hint', nameKey: 'pwHint', descKey: 'descHint' },
     { id: 'heart', qty: 1, price: 150, ic: 'ic-heart-plus', nameKey: 'pwHeart', descKey: 'descHeart' },
     { id: 'extra', qty: 1, price: 200, ic: 'ic-heart4', nameKey: 'pwExtra', descKey: 'descExtra' },
     { id: 'x2', qty: 1, price: 250, ic: 'ic-x2', nameKey: 'pwX2', descKey: 'descX2' },
     { id: 'freeze', qty: 2, price: 150, ic: 'ic-freeze', nameKey: 'pwFreeze', descKey: 'descFreeze' }
-  ];
+  ].map(function (sp) {
+    return [sp, { id: sp.id + '_pack', grant: sp.id, qty: sp.qty * 4, price: sp.price * 3, ic: sp.ic, nameKey: sp.nameKey, descKey: 'packDeal' }];
+  }));
   var BGM_VOL = 0.3;
   var SFX_OK_VOL = 0.28;
   var SFX_BAD_VOL = 0.1;
@@ -1743,8 +1745,9 @@
   function buy(itemId) {
     var spec = shopItem(itemId);
     if (!spec) return Promise.resolve({ ok: false });
+    var gid = spec.grant || spec.id;
     if (perks.freeBuy) {
-      shop = C.shopGrant(shop, 'admin-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), spec.id, spec.qty);
+      shop = C.shopGrant(shop, 'admin-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), gid, spec.qty);
       saveShop();
       renderPowers();
       renderShop();
@@ -1757,7 +1760,7 @@
       return Promise.resolve({ ok: false, msg: t.shopAuth });
     }
     if (buying[itemId]) return buying[itemId].promise;
-    var waiting = shop.pend.filter(function (p) { return p && p.item === itemId && p.tok; })[0];
+    var waiting = shop.pend.filter(function (p) { return p && p.item === gid && p.qty === spec.qty && p.tok; })[0];
     if (waiting) {
       var held = { key: '', promise: null };
       buying[itemId] = held;
@@ -1774,7 +1777,7 @@
       return held.promise;
     }
     var key = 'ubm-' + userId + '-' + itemId + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var reason = 'Үгээ бүү март: ' + t[spec.nameKey];
+    var reason = 'Үгээ бүү март: ' + t[spec.nameKey] + (spec.grant ? ' ' + t.pack : '');
     var entry = { key: key, promise: null };
     buying[itemId] = entry;
     setShopNote('');
@@ -1799,11 +1802,11 @@
         var hasP = shop.pend.some(function (p) { return p && p.tok === tok; });
         if (!hasP) {
           shop = C.shopClean(shop);
-          shop.pend.push({ tok: tok, item: spec.id, qty: spec.qty });
+          shop.pend.push({ tok: tok, item: gid, qty: spec.qty });
           saveShop();
         }
       }
-      return settleReceipt(tok, spec.id, spec.qty).then(function (sres) {
+      return settleReceipt(tok, gid, spec.qty).then(function (sres) {
         delete buying[itemId];
         if (!sres.ok && sres.msg) setShopNote(sres.msg);
         renderShop();
@@ -1859,10 +1862,10 @@
     for (var i = 0; i < SHOP.length; i++) {
       if (typeof SHOP[i].when === 'function' && !SHOP[i].when()) continue;
       (function (spec) {
-        var row = el('div', 'item');
+        var row = el('div', 'item' + (spec.grant ? ' pack' : ''));
         var ic = el('span', 'itIc');
         var tx = el('span', 'itTx');
-        var have = shop.inv[spec.id] | 0;
+        var have = spec.grant ? 0 : shop.inv[spec.id] | 0;
         var own = el('span', 'itOwn', '×' + have);
         var btn = el('button', 'buy', String(spec.price));
         row.setAttribute('data-item', spec.id);
@@ -1875,7 +1878,7 @@
           own.textContent = '✓';
           btn.disabled = true;
         }
-        tx.appendChild(el('b', '', t[spec.nameKey]));
+        tx.appendChild(el('b', '', t[spec.nameKey] + (spec.grant ? ' · ' + t.pack : '')));
         tx.appendChild(el('small', '', t[spec.descKey] + (spec.qty > 1 ? ' · ' + spec.qty + ' ' + t.pcs : '')));
         btn.type = 'button';
         btn.setAttribute('aria-label', t.buy + ' ' + t[spec.nameKey] + ', ' + spec.price);
