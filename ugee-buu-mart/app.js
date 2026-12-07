@@ -199,7 +199,7 @@
     return { name: name, avatar: av };
   }
   function sanitiseTop(raw, n) {
-    var cap = C.maxScore(validCount(n));
+    var cap = C.maxScore(validCount(n)) * 2;
     if (!Array.isArray(raw)) return [];
     var byU = Object.create(null);
     for (var i = 0; i < raw.length; i++) {
@@ -1269,7 +1269,7 @@
           if (!e || typeof e !== 'object') continue;
           var id = typeof e.userId === 'string' ? e.userId.trim() : '';
           var sc = e.value && typeof e.value === 'object' ? cleanScore(e.value.s) : 0;
-          if (!id || !sc || sc > C.maxScore(n) || (userId && id === userId)) continue;
+          if (!id || !sc || sc > C.maxScore(n) * 2 || (userId && id === userId)) continue;
           rows.push({ me: false, id: id, name: cleanStr(e.name, 40), avatar: cleanAv(e.avatar), score: sc });
         }
         var myScore = mine && typeof mine === 'object' ? cleanScore(mine.s) : 0;
