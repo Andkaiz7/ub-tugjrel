@@ -83,7 +83,7 @@
     }
     body.innerHTML = OPTS.map(function (o) {
       return '<label class="adm-opt"><span>' + o.label + '</span><input type="checkbox" data-k="' + o.k + '"' + (st[o.k] ? ' checked' : '') + '></label>';
-    }).join('') + '<button id="admOff" class="adm-off" type="button">Админаас гарах</button>';
+    }).join('') + '<button id="admLegend" class="adm-off" type="button">Нэрээ Домогт дэмжигч болгох</button><button id="admOff" class="adm-off" type="button">Админаас гарах</button>';
   }
 
   function open() {
@@ -125,6 +125,7 @@
     var t = e.target;
     if (t === dlg || t.closest('#admX')) close();
     else if (t.closest('#admGo')) submit();
+    else if (t.closest('#admLegend')) { UBM.grant('sup_legend', 1); close(); }
     else if (t.closest('#admOff')) { st.on = false; save(); close(); }
   }
 

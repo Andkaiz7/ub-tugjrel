@@ -105,6 +105,16 @@ def flow(b):
     pg.wait_for_function("UBM.perk('god') === true", timeout=3000)
     assert pg.evaluate("UBM.shopCount('heart')") == 99
 
+    feed = pg.evaluate("((__stub.scloud.sup || {}).f || []).length")
+    open_admin(pg)
+    pg.click('#admLegend')
+    assert pg.is_hidden('#admDlg')
+    pg.wait_for_function("__stub.scloud.sup && __stub.scloud.sup.m && __stub.scloud.sup.m.u_test && __stub.scloud.sup.m.u_test.t === 'legend'", timeout=10000)
+    assert pg.evaluate("((__stub.scloud.sup || {}).f || []).length") == feed
+    assert pg.evaluate("__stub.store['ubm:supporter'].total") == 5000
+    assert pg.evaluate("UBM.shopCount('sup_legend')") == 0
+    assert pg.evaluate('__stub.calls.pay.length') == 0
+
     open_admin(pg)
     pg.uncheck('.adm-opt input[data-k="god"]')
     assert pg.evaluate("UBM.perk('god')") is False
