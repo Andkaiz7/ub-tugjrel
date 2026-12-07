@@ -15,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '.superpowers' / 'sdd' / '2026-11-16-ugee-buu-mart' / 'task-3-shots'
 OUT.mkdir(parents=True, exist_ok=True)
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 LYRICS = json.loads(
     (ROOT / 'ugee-buu-mart' / 'lyrics-data.js').read_text().split('window.LYRICS=', 1)[1].rstrip(';\n ')
 )
@@ -90,6 +91,7 @@ def wrong_tap(pg):
 
 def new_page(b, viewport, stub, query='', extra=None, setup=None, has_touch=False):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2, has_touch=has_touch)
+    ctx.add_init_script(AUTOSTART)
     if stub:
         ctx.add_init_script(STUB)
     if extra:

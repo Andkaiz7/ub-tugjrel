@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 LYRICS = json.loads(
     (ROOT / 'ugee-buu-mart' / 'lyrics-data.js').read_text().split('window.LYRICS=', 1)[1].rstrip(';\n ')
 )
@@ -89,6 +90,7 @@ def wrong_tap(pg):
 
 def new_page(b, viewport, query='', extra=None):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     if extra:
         ctx.add_init_script(extra)

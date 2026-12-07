@@ -831,7 +831,7 @@
     me = UBM.userId() || cfg.userId || null;
     wire();
     if (!launchedSolo(cfg) && cfg.roomId) enter(cfg.roomId, cfg.playerIds);
-    else UBM.solo();
+    else UBM.menu();
   };
   UBM.onInit = function (cfg) {
     cfg = cfg || {};

@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '.superpowers' / 'sdd' / '2026-11-16-ugee-buu-mart' / 'task-4-shots'
 OUT.mkdir(parents=True, exist_ok=True)
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 DEFAULT = '2ca00e15'
 PICK = '70357a81'
 VIEW = {'width': 390, 'height': 844}
@@ -114,6 +115,7 @@ def ready_both(p1, p2):
 
 def main_match(b):
     ctx = b.new_context(viewport=VIEW, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     p1, e1 = open_page(ctx, '?mode=multiplayer&uid=u1')
     wait_screen(p1, 'hall')
@@ -235,6 +237,7 @@ def main_match(b):
 
 def rematch(b):
     ctx = b.new_context(viewport=VIEW, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     p1, e1 = open_page(ctx, '?mode=multiplayer&uid=u1&room=r2')
     wait_screen(p1, 'hall')
@@ -341,6 +344,7 @@ def rematch(b):
 
 def promoted(b):
     ctx = b.new_context(viewport=VIEW, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     pg, errors = open_page(ctx, '?uid=u3')
     pg.wait_for_function("UBM.state().screen === 'round' && !!UBM.current()", timeout=5000)
@@ -369,6 +373,7 @@ def promoted(b):
 
 def mix_match(b):
     ctx = b.new_context(viewport=VIEW, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     p1, e1 = open_page(ctx, '?mode=multiplayer&uid=u1&room=r4')
     wait_screen(p1, 'hall')

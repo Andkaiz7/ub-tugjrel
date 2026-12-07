@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 LYRICS = json.loads(
     (ROOT / 'ugee-buu-mart' / 'lyrics-data.js').read_text().split('window.LYRICS=', 1)[1].rstrip(';\n ')
 )
@@ -166,6 +167,7 @@ def media_setup(js):
 
 def new_page(b, viewport, stub, query='', extra=None, setup=None, has_touch=False):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2, has_touch=has_touch)
+    ctx.add_init_script(AUTOSTART)
     if stub:
         ctx.add_init_script(STUB)
     if extra:

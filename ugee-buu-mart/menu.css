@@ -1,0 +1,11 @@
+#menu{overflow-y:auto;overscroll-behavior:contain}
+.menuIn{padding-top:calc(52px + env(safe-area-inset-top));gap:12px}
+.menuLogo{align-self:center;width:104px;height:104px;border-radius:28px;box-shadow:0 10px 30px rgba(3,3,20,.6),0 0 30px rgba(236,72,153,.28);animation:cardIn .4s cubic-bezier(.2,.9,.3,1.25) backwards}
+.menuT{margin:2px 0 8px;font-weight:900;font-size:30px;line-height:1.1;letter-spacing:.01em;background:linear-gradient(180deg,#fff 0%,#ffd6ec 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(95,0,42,.5))}
+#menuGo{min-height:62px;font-size:22px}
+#menuModes{flex-wrap:wrap;justify-content:center;overflow:visible;padding:2px 0}
+.menuRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menuRow .btn2{margin:0;width:100%}
+#menuShop{border-color:rgba(255,212,77,.38);color:var(--g1)}
+#menuChamp:empty{display:none}
+@media (prefers-reduced-motion:reduce){.menuLogo{animation:none!important}}

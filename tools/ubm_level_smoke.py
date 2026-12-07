@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 
 TILE_FOR = """w => {
   const b = [...document.querySelectorAll('#tray .tile')].find(x => !x.classList.contains('used') && x.textContent === w);
@@ -84,6 +85,7 @@ LEVEL_EXTRA = """(() => {
 
 def new_page(b, viewport, stub, query='', extra=None, setup=None, has_touch=False):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2, has_touch=has_touch)
+    ctx.add_init_script(AUTOSTART)
     if stub:
         ctx.add_init_script(STUB)
     if extra:

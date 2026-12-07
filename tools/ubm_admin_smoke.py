@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 CODE = 'Test 1234-abcd'
 TEST_HASH = hashlib.sha256(b'ubm-admin:test1234abcd').hexdigest()
 ADMIN_JS = re.sub(r"var HASH = '[0-9a-f]{64}'", "var HASH = '%s'" % TEST_HASH, (ROOT / 'ugee-buu-mart' / 'admin.js').read_text())
@@ -51,6 +52,7 @@ def open_admin(pg):
 
 def flow(b):
     ctx = b.new_context(viewport={'width': 390, 'height': 844})
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     pg = ctx.new_page()
     pg.route('**/ugee-buu-mart/media-data.js', lambda r: r.fulfill(status=200, body='', content_type='application/javascript'))

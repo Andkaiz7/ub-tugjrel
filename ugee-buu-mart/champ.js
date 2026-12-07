@@ -22,9 +22,8 @@
     }
   });
 
-  var shown = false;
-  var card = null;
-  var cardTimer = 0;
+  var C = root.UBMCore;
+  var greetSeq = 0;
   var dlg = null;
   var mine = null;
 
@@ -38,11 +37,19 @@
   function tidy(s, max) {
     return Array.from(String(s == null ? '' : s).replace(/\s+/g, ' ').trim()).slice(0, max).join('');
   }
+  function count(n) {
+    return C && C.COUNTS && C.COUNTS.indexOf(n) >= 0 ? n : 0;
+  }
+  function plausible(score, n) {
+    var cap = C && count(n) ? C.maxScore(n) * 2 : 100000;
+    return score > 0 && score <= cap && score <= 100000;
+  }
   function clean(v) {
     if (!v || typeof v !== 'object' || typeof v.d !== 'string' || typeof v.uid !== 'string' || !v.uid) return null;
     var sc = typeof v.score === 'number' && isFinite(v.score) ? Math.floor(v.score) : 0;
-    if (sc <= 0) return null;
-    return { d: v.d, uid: v.uid, name: tidy(v.name, 24) || '?', score: sc, msg: tidy(v.msg, MSG_MAX) };
+    var n = count(v.n) || (C && C.COUNTS ? C.COUNTS[C.COUNTS.length - 1] : 0);
+    if (!plausible(sc, n)) return null;
+    return { d: v.d, uid: v.uid, name: tidy(v.name, 24) || '?', score: sc, n: n, msg: tidy(v.msg, MSG_MAX) };
   }
   function read() {
     var s = shared();
@@ -62,19 +69,8 @@
     return e;
   }
 
-  function hideCard() {
-    clearTimeout(cardTimer);
-    if (card) card.hidden = true;
-  }
-  function showCard(c, head) {
-    if (!card) {
-      card = el('button', '');
-      card.id = 'champCard';
-      card.type = 'button';
-      card.addEventListener('click', hideCard);
-      doc.body.appendChild(card);
-    }
-    card.textContent = '';
+  function showCard(box, c, head) {
+    var card = el('div', 'champ-card');
     card.appendChild(el('span', 'champ-crown', '👑'));
     var tx = el('span', 'champ-tx');
     tx.appendChild(el('span', 'champ-h', UBM.t(head)));
@@ -84,18 +80,19 @@
     tx.appendChild(who);
     if (c.msg) tx.appendChild(el('span', 'champ-msg', '“' + c.msg + '”'));
     card.appendChild(tx);
-    card.hidden = false;
-    clearTimeout(cardTimer);
-    cardTimer = setTimeout(hideCard, 9000);
+    box.textContent = '';
+    box.appendChild(card);
   }
   function greet() {
-    if (shown || !UBM.userId() || !shared()) return;
-    shown = true;
+    var box = doc.getElementById('menuChamp');
+    if (!box || UBM.state().screen !== 'menu' || !shared()) return;
+    var seq = ++greetSeq;
     read().then(function (c) {
-      if (!c) return;
-      var head = c.d === day(0) ? 'champToday' : c.d === day(1) ? 'champYday' : '';
-      if (head) showCard(c, head);
-    }, function () { shown = false; });
+      if (seq !== greetSeq) return;
+      var head = c ? (c.d === day(0) ? 'champToday' : c.d === day(1) ? 'champYday' : '') : '';
+      if (head) showCard(box, c, head);
+      else box.textContent = '';
+    }, function () {});
   }
 
   function placeBtn() {
@@ -173,10 +170,12 @@
     if (!shared() || !me || /^guest_/.test(me) || !res || res.uid !== me || !(res.score > 0)) return;
     var d = day(0);
     var score = Math.floor(res.score);
+    var n = count(res.total || res.n);
+    if (!n || !plausible(score, n)) return;
     read().then(function (c) {
       var today = c && c.d === d ? c : null;
       if (today && today.score >= score) return;
-      var next = { d: d, uid: me, name: myName(), score: score, msg: today && today.uid === me ? today.msg : '' };
+      var next = { d: d, uid: me, name: myName(), score: score, n: n, msg: today && today.uid === me ? today.msg : '' };
       return write(next).then(function () { mine = next; placeBtn(); });
     }).catch(function () {});
   });
