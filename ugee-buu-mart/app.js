@@ -8,7 +8,7 @@
       global: 'Дэлхий', next: 'Дараагийн дуучин', perfect: 'Төгс!', done: 'Дууслаа', out: 'Амь дууслаа',
       saving: 'Хадгалж байна…', saved: 'Хадгалагдлаа', failed: 'Хадгалагдаагүй', guest: 'Нэвтэрч байж хадгална',
       retry: 'Дахин илгээх', loading: 'Ачаалж байна…', empty: 'Одоохондоо хоосон', error: 'Ачаалж чадсангүй',
-      me: 'Би', mute: 'Дуу хаах', board: 'Тэргүүлэгчид', skip: 'Алгасах', start: 'Эхлэх', count: 'Дууны тоо',
+      me: 'Би', mute: 'Дуу хаах', board: 'Тэргүүлэгчид', skip: 'Алгасах', start: 'Эхлэх', menu: 'Цэс', appTitle: 'Үгээ бүү март', count: 'Дууны тоо',
       shop: 'Дэлгүүр', buy: 'Авах', back: 'Буцах', have: 'Танд', pcs: 'ширхэг',
       catPower: 'Тусламж', catSkin: 'Загвар', catVip: 'VIP',
       sub_power: 'Тоглож байхдаа ашиглана', sub_skin: 'Үгийн товчны өнгө, хэв маяг', sub_vip: '30 хоногийн онцгой эрх', owned: 'Эзэмшиж буй', giveUp: 'Дуусгах',
@@ -25,7 +25,7 @@
       global: 'Global', next: 'Next singer', perfect: 'Perfect!', done: 'Finished', out: 'Out of lives',
       saving: 'Saving…', saved: 'Saved', failed: 'Not saved', guest: 'Sign in to save',
       retry: 'Retry', loading: 'Loading…', empty: 'No records yet', error: 'Could not load',
-      me: 'Me', mute: 'Mute', board: 'Leaderboard', skip: 'Skip', start: 'Start', count: 'Songs',
+      me: 'Me', mute: 'Mute', board: 'Leaderboard', skip: 'Skip', start: 'Start', menu: 'Menu', appTitle: 'Үгээ бүү март', count: 'Songs',
       shop: 'Shop', buy: 'Buy', back: 'Back', have: 'You have', pcs: 'pcs',
       catPower: 'Power-ups', catSkin: 'Skins', catVip: 'VIP',
       sub_power: 'Use them during a round', sub_skin: 'Colours and style of the word tiles', sub_vip: '30-day perks', owned: 'Owned', giveUp: 'Give up',
@@ -794,6 +794,13 @@
     }
     return false;
   }
+  function menu() {
+    if (!routed) {
+      routed = true;
+      if (runRoutes(launchPath())) return;
+    }
+    screen('menu');
+  }
   function solo() {
     if (!routed) {
       routed = true;
@@ -1028,6 +1035,7 @@
     $('end').scrollTop = 0;
     $('endQ').value = '';
     if ($('endShop')) $('endShop').hidden = res.mode === 'race';
+    if ($('endMenu')) $('endMenu').hidden = res.mode === 'race';
     renderEnd();
     var maxL = res.max || C.LIVES;
     if (!(res.lives <= 0) && res.lines >= res.total && res.lives >= maxL) launchConfetti();
@@ -1570,7 +1578,7 @@
     sh.insertBefore(b, sh.firstChild);
   }
   function renderModes() {
-    [['pkModes', true], ['endModes', false]].forEach(function (x) {
+    [['pkModes', true], ['endModes', false], ['menuModes', false]].forEach(function (x) {
       var box = $(x[0]);
       if (!box) return;
       box.textContent = '';
@@ -2110,6 +2118,11 @@
     $('lbBtn').addEventListener('click', openBoard);
     if ($('shopBtn')) $('shopBtn').addEventListener('click', function () { openShop(); });
     if ($('endShop')) $('endShop').addEventListener('click', function () { openShop(); });
+    $('endMenu').addEventListener('click', menu);
+    $('menuGo').addEventListener('click', function () { solo(); });
+    $('menuPick').addEventListener('click', function () { openPicker(); });
+    $('menuShop').addEventListener('click', function () { openShop(); });
+    $('menuBoard').addEventListener('click', openBoard);
     if ($('shopX')) $('shopX').addEventListener('click', closeShop);
     if ($('shopTabs')) $('shopTabs').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-cat]');
@@ -2176,7 +2189,7 @@
     applyHost();
     renderHud();
     if (C && GROUPS.length) {
-      if (typeof UBM.boot !== 'function') solo();
+      if (typeof UBM.boot !== 'function') menu();
       else {
         try { UBM.boot(cfg || {}); } catch (e) {
           solo();
@@ -2231,6 +2244,7 @@
     boot: null,
     onInit: null,
     solo: solo,
+    menu: menu,
     submitScore: submitScore,
     saveText: function (st, a) { return saveText(st, a); },
     userId: function () { return userId; },

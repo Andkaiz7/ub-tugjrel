@@ -814,7 +814,7 @@
     overlay.hidden = true;
     var st = UBM.state();
     var roundActive = st && st.screen === 'round' && !st.over && st.total > 0;
-    if (!roundActive && st.screen !== 'hall' && st.screen !== 'results') UBM.solo();
+    if (!roundActive && st.screen !== 'hall' && st.screen !== 'results' && st.screen !== 'menu') UBM.solo();
   }
 
   function showError(kind) {

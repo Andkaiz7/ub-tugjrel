@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 VIEW = {'width': 390, 'height': 844}
 VIEW_SM = {'width': 360, 'height': 640}
 
@@ -80,6 +81,7 @@ def serve():
 
 def new_page(b, viewport, stub, query='', extra=None, setup=None, has_touch=False):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2, has_touch=has_touch)
+    ctx.add_init_script(AUTOSTART)
     if stub:
         ctx.add_init_script(STUB)
     if extra:
@@ -160,6 +162,7 @@ def test_unavailable_hidden(b):
 
 def test_multiplayer_voice_flow(b):
     ctx = b.new_context(viewport=VIEW, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     ctx.add_init_script(VOICE_PATCH)
 

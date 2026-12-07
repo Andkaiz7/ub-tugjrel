@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 
 TILE_FOR = """w => {
   const b = [...document.querySelectorAll('#tray .tile')].find(x => !x.classList.contains('used') && x.textContent === w);
@@ -85,6 +86,7 @@ def wrong_tap(pg):
 
 def new_page(b, base, viewport, stub, query='', extra=None):
     ctx = b.new_context(viewport=viewport, device_scale_factor=2)
+    ctx.add_init_script(AUTOSTART)
     if stub:
         ctx.add_init_script(STUB)
     if extra:
@@ -200,6 +202,7 @@ def test_main_blitz(b, base):
 
 def test_en_and_reduced_motion(b, base):
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, reduced_motion='reduce')
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     ctx.add_init_script(PATCH_STUB)
     pg = ctx.new_page()

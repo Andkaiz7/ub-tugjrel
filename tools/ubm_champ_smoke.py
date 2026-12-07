@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STUB = (ROOT / 'tools' / 'ubm-stub.js').read_text()
+AUTOSTART = (ROOT / 'tools' / 'ubm-autostart.js').read_text()
 DAY = "(b => new Date(Date.now() + 8 * 3600000 - b * 86400000).toISOString().slice(0, 10))"
 NO_HSCROLL = "document.getElementById('app').scrollWidth <= innerWidth && [...document.querySelectorAll('*')].every(e => e.scrollLeft === 0)"
 
@@ -22,6 +23,7 @@ def serve():
 
 def page(b, champ=None, back=0, query='', viewport=None):
     ctx = b.new_context(viewport=viewport or {'width': 390, 'height': 844})
+    ctx.add_init_script(AUTOSTART)
     ctx.add_init_script(STUB)
     if champ is not None:
         ctx.add_init_script("window.__stub.scloud['champ:v1'] = Object.assign({d: %s(%d)}, %s);" % (DAY, back, json.dumps(champ)))
@@ -31,7 +33,10 @@ def page(b, champ=None, back=0, query='', viewport=None):
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
     pg.goto(BASE + '/ugee-buu-mart/index.html' + query)
-    pg.wait_for_function("window.UBM && UBM.state().screen === 'round' && !!UBM.current() && !!UBM.userId()", timeout=5000)
+    if 'menu=1' in query:
+        pg.wait_for_function("window.UBM && UBM.state().screen === 'menu' && !!UBM.userId()", timeout=5000)
+    else:
+        pg.wait_for_function("window.UBM && UBM.state().screen === 'round' && !!UBM.current() && !!UBM.userId()", timeout=5000)
     return pg, errors
 
 
@@ -52,15 +57,21 @@ def champ(pg):
 def run(b):
     other = {'uid': 'u9', 'name': 'Номин', 'score': 1200, 'msg': 'Та нар   барахгүй шүү'}
 
-    pg, errors = page(b, other)
-    pg.wait_for_selector('#champCard:not([hidden])', timeout=3000)
-    assert 'Өнөөдрийн аварга' in pg.text_content('#champCard')
-    assert pg.text_content('#champCard .champ-who b') == 'Номин'
-    assert '1200 оноо' in pg.text_content('#champCard')
-    assert pg.text_content('#champCard .champ-msg') == '“Та нар барахгүй шүү”'
+    pg, errors = page(b, other, query='?menu=1')
+    card = '#menuChamp .champ-card'
+    pg.wait_for_selector(card, timeout=3000)
+    assert 'Өнөөдрийн аварга' in pg.text_content(card)
+    assert pg.text_content(card + ' .champ-who b') == 'Номин'
+    assert '1200 оноо' in pg.text_content(card)
+    assert pg.text_content(card + ' .champ-msg') == '“Та нар барахгүй шүү”'
     assert pg.evaluate(NO_HSCROLL)
-    pg.click('#champCard')
-    assert pg.is_hidden('#champCard')
+    pg.click('#menuGo')
+    pg.wait_for_function("UBM.state().screen === 'round' && !!UBM.current()", timeout=5000)
+
+    finish(pg, 7000)
+    pg.wait_for_timeout(400)
+    assert pg.locator('#champAct').count() == 0
+    assert champ(pg)['uid'] == 'u9'
 
     finish(pg, 900)
     pg.wait_for_timeout(400)
@@ -97,10 +108,10 @@ def run(b):
     assert not errors, errors
     pg.context.close()
 
-    pg, errors = page(b, dict(other, msg=''), back=1, query='?lang=en', viewport={'width': 320, 'height': 640})
-    pg.wait_for_selector('#champCard:not([hidden])', timeout=3000)
-    assert "Yesterday's champion" in pg.text_content('#champCard')
-    assert pg.locator('#champCard .champ-msg').count() == 0
+    pg, errors = page(b, dict(other, msg=''), back=1, query='?lang=en&menu=1', viewport={'width': 320, 'height': 640})
+    pg.wait_for_selector('#menuChamp .champ-card', timeout=3000)
+    assert "Yesterday's champion" in pg.text_content('#menuChamp .champ-card')
+    assert pg.locator('#menuChamp .champ-msg').count() == 0
     assert pg.evaluate(NO_HSCROLL)
     finish(pg, 10)
     open_ask(pg)
@@ -109,9 +120,14 @@ def run(b):
     assert not errors, errors
     pg.context.close()
 
-    pg, errors = page(b, other, back=2)
+    pg, errors = page(b, other, back=2, query='?menu=1')
     pg.wait_for_timeout(600)
-    assert pg.locator('#champCard:not([hidden])').count() == 0
+    assert pg.locator('#menuChamp .champ-card').count() == 0
+    pg.context.close()
+
+    pg, errors = page(b, dict(other, score=999999), query='?menu=1')
+    pg.wait_for_timeout(600)
+    assert pg.locator('#menuChamp .champ-card').count() == 0
     pg.context.close()
 
     pg, errors = page(b, None, query='?uid=guest_abc')

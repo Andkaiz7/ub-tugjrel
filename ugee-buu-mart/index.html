@@ -376,6 +376,7 @@ button.pl:active{transform:scale(.98)}
 <link rel="stylesheet" href="vip.css">
 <link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="champ.css">
+<link rel="stylesheet" href="menu.css">
 
 </head>
 <body>
@@ -411,6 +412,17 @@ button.pl:active{transform:scale(.98)}
       </g>
     </svg>
   </div>
+  <section id="menu" data-screen="menu" hidden>
+    <div class="endIn menuIn">
+      <img class="menuLogo" src="icon.png" alt="" width="104" height="104">
+      <h1 class="menuT" data-t="appTitle"></h1>
+      <div id="menuChamp"></div>
+      <button id="menuGo" class="big" type="button" data-t="start"></button>
+      <button id="menuPick" class="btn2" type="button" data-t="pick"></button>
+      <div id="menuModes" class="modes" hidden></div>
+      <div class="menuRow"><button id="menuShop" class="btn2" type="button" data-t="shop"></button><button id="menuBoard" class="btn2" type="button" data-t="board"></button></div>
+    </div>
+  </section>
   <section id="round" data-screen="round">
     <header id="hud">
       <button id="chip" type="button" aria-haspopup="dialog"><span id="chipAv" class="av" aria-hidden="true"></span><span id="chipName"></span><svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -448,6 +460,7 @@ button.pl:active{transform:scale(.98)}
       <div id="saveRow" class="save"><span id="saveText" role="status"></span><button id="retry" class="btn2" type="button" data-t="retry" hidden></button></div>
       <button id="again" class="big" type="button" data-t="again"></button>
       <button id="endShop" class="btn2" type="button" data-t="shop"></button>
+      <button id="endMenu" class="btn2" type="button" data-t="menu"></button>
       <div id="endActs" class="acts" hidden></div>
       <div id="endModes" class="modes" hidden></div>
       <button id="endHall" class="btn2" type="button" data-t="hallBack" hidden></button>
