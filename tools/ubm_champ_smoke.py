@@ -62,7 +62,7 @@ def run(b):
     pg.wait_for_selector(card, timeout=3000)
     assert 'Өнөөдрийн аварга' in pg.text_content(card)
     assert pg.text_content(card + ' .champ-who b') == 'Номин'
-    assert '1200 оноо' in pg.text_content(card)
+    assert '1200 оноо' in pg.text_content(card) and 'дуу' not in pg.text_content(card + ' .champ-pts')
     assert pg.text_content(card + ' .champ-msg') == '“Та нар барахгүй шүү”'
     assert pg.evaluate(NO_HSCROLL)
     pg.click('#menuGo')
@@ -108,14 +108,16 @@ def run(b):
     assert not errors, errors
     pg.context.close()
 
-    pg, errors = page(b, dict(other, msg=''), back=1, query='?lang=en&menu=1', viewport={'width': 320, 'height': 640})
+    pg, errors = page(b, dict(other, msg='', n=20), back=1, query='?lang=en&menu=1', viewport={'width': 320, 'height': 640})
     pg.wait_for_selector('#menuChamp .champ-card', timeout=3000)
     assert "Yesterday's champion" in pg.text_content('#menuChamp .champ-card')
+    assert pg.text_content('#menuChamp .champ-pts') == '1200 pts · 20 songs'
+    assert pg.evaluate(NO_HSCROLL)
     assert pg.locator('#menuChamp .champ-msg').count() == 0
     assert pg.evaluate(NO_HSCROLL)
     finish(pg, 10)
     open_ask(pg)
-    assert champ(pg)['score'] == 10
+    assert champ(pg)['score'] == 10 and champ(pg)['n'] == 10
     assert "You're today's champion!" in pg.text_content('#champT')
     assert not errors, errors
     pg.context.close()

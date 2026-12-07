@@ -11,12 +11,12 @@
 
   UBM.addStrings({
     mn: {
-      champToday: 'Өнөөдрийн аварга', champYday: 'Өчигдрийн аварга', champPts: 'оноо',
+      champToday: 'Өнөөдрийн аварга', champYday: 'Өчигдрийн аварга', champPts: 'оноо', champSongs: '%s дуу',
       champWin: 'Та өнөөдрийн аварга боллоо!', champAsk: 'Бусад тоглогчдод мессеж үлдээгээрэй. Тоглоом руу орох бүрт нь харагдана.',
       champPh: 'Та нар барахгүй шүү 😎', champSend: 'Үлдээх', champSkip: 'Алгасах', champSent: 'Мессеж үлдээлээ', champLost: 'Өөр хүн түрүүлчихлээ', champLeave: 'Аварга боллоо! Мессеж үлдээх'
     },
     en: {
-      champToday: "Today's champion", champYday: "Yesterday's champion", champPts: 'pts',
+      champToday: "Today's champion", champYday: "Yesterday's champion", champPts: 'pts', champSongs: '%s songs',
       champWin: "You're today's champion!", champAsk: 'Leave a message for other players. They will see it when they open the game.',
       champPh: 'Beat that 😎', champSend: 'Post', champSkip: 'Skip', champSent: 'Message posted', champLost: 'Someone beat you to it', champLeave: 'Champion! Leave a message'
     }
@@ -47,8 +47,8 @@
   function clean(v) {
     if (!v || typeof v !== 'object' || typeof v.d !== 'string' || typeof v.uid !== 'string' || !v.uid) return null;
     var sc = typeof v.score === 'number' && isFinite(v.score) ? Math.floor(v.score) : 0;
-    var n = count(v.n) || (C && C.COUNTS ? C.COUNTS[C.COUNTS.length - 1] : 0);
-    if (!plausible(sc, n)) return null;
+    var n = count(v.n);
+    if (!plausible(sc, n || (C && C.COUNTS ? C.COUNTS[C.COUNTS.length - 1] : 0))) return null;
     return { d: v.d, uid: v.uid, name: tidy(v.name, 24) || '?', score: sc, n: n, msg: tidy(v.msg, MSG_MAX) };
   }
   function read() {
@@ -76,7 +76,7 @@
     tx.appendChild(el('span', 'champ-h', UBM.t(head)));
     var who = el('span', 'champ-who');
     who.appendChild(el('b', '', c.name));
-    who.appendChild(el('span', 'champ-pts', c.score + ' ' + UBM.t('champPts')));
+    who.appendChild(el('span', 'champ-pts', c.score + ' ' + UBM.t('champPts') + (c.n ? ' · ' + UBM.t('champSongs').replace('%s', c.n) : '')));
     tx.appendChild(who);
     if (c.msg) tx.appendChild(el('span', 'champ-msg', '“' + c.msg + '”'));
     card.appendChild(tx);
