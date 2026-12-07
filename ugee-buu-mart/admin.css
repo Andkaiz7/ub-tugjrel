@@ -1,0 +1,9 @@
+#admDlg{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(48px + env(safe-area-inset-top));background:rgba(4,4,20,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .18s ease-out}
+#admDlg[hidden]{display:none}
+#admDlg .sheet{height:auto;max-height:86%;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.adm-body{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+#admCode{width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:18px;font-weight:800;letter-spacing:.08em;text-align:center}
+.adm-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-weight:800;font-size:15px;color:var(--ink)}
+.adm-opt input{width:22px;height:22px;accent-color:#ec4899}
+.adm-off{min-height:48px;border-radius:16px;background:var(--glass2);border:1px solid var(--line);color:var(--mut);font-weight:800;font-size:15px}
+.ubm-god #hearts{filter:drop-shadow(0 0 6px rgba(255,212,77,.85))}

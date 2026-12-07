@@ -932,7 +932,7 @@
     var hadMul = C.comboMul(R.streak) > 1 && !R.miss && !R.shield;
     sfx('bad');
     R.miss = true;
-    if (!(perks.noLifeLoss && R.mode === 'solo' && !R.noPowers)) R.lives = Math.max(0, R.lives - 1);
+    if (!perks.god && !(perks.noLifeLoss && R.mode === 'solo' && !R.noPowers)) R.lives = Math.max(0, R.lives - 1);
     if (hadMul) syncCombo(1, false, false);
     replay(b, 'bad');
     clearTimeout(b._bad);
@@ -1734,6 +1734,14 @@
   function buy(itemId) {
     var spec = shopItem(itemId);
     if (!spec) return Promise.resolve({ ok: false });
+    if (perks.freeBuy) {
+      shop = C.shopGrant(shop, 'admin-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), spec.id, spec.qty);
+      saveShop();
+      renderPowers();
+      renderShop();
+      renderRevive();
+      return Promise.resolve({ ok: true, outcome: 'settled' });
+    }
     var w = walletApi();
     if (!w || typeof w.requestPayment !== 'function' || !userId || /^guest_/.test(userId)) {
       setShopNote(t.shopAuth);
