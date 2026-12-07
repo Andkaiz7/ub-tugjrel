@@ -629,7 +629,7 @@
     UBM.store.set(KEY_SEEN, lastSeenTs);
 
     sharedSeq++;
-    pushKillBar({ n: name, t: tier, a: amount, ts: ts });
+    if (amount) pushKillBar({ n: name, t: tier, a: amount, ts: ts });
     sharedCache = mergeShared(sharedCache, { uid: uid, name: name, tier: tier, amount: amount, ts: ts });
     redecorateAll();
 
@@ -937,6 +937,18 @@
         if (!UBM.shopUse(id)) break;
         supState.total = cleanTotal(supState.total + amt);
         added += amt;
+      }
+    }
+
+    if (UBM.shopCount('sup_legend') > 0) {
+      while (UBM.shopCount('sup_legend') > 0) {
+        if (!UBM.shopUse('sup_legend')) break;
+      }
+      supState.total = Math.max(supState.total, TIERS[TIERS.length - 1].min);
+      if (!added) {
+        saveState();
+        UBM.toast(tierLabel('legend'));
+        publishDonation(0, supState.total);
       }
     }
 
