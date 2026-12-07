@@ -1163,6 +1163,7 @@
     if (!res.pend) {
       saveNote(res, lbApi('submit') ? 'saving' : 'failed');
       res.pend = writePending(res);
+      emit('score', res);
     }
     res.pend.then(function () { saveRun(res); });
   }
