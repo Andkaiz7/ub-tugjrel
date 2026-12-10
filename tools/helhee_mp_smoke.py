@@ -118,8 +118,8 @@ def play_word(pages):
     assert not other.evaluate('Helhee.view.canType()'), 'only the active player types'
     assert 'off' in other.get_attribute('#kb', 'class')
     w = pg.evaluate(PICK)
-    assert pg.evaluate('Helhee.state().input') == w[0]
-    for ch in w[1:]:
+    assert pg.evaluate('Helhee.state().input') == ''
+    for ch in w:
         pg.click('#kb .k[data-k="%s"]' % ch)
     pg.click('#kb .k[data-k="ok"]')
     wait_chain(pages, n + 1)
@@ -198,6 +198,7 @@ def main_match(b):
     pg.click('#kb .k[data-k="ok"]')
     assert pg.text_content('#reason') == 'Толинд алга'
     assert len(p1.evaluate('__stub.log()')) == n_log, 'invalid words never reach the room'
+    pg.click('#kb .k[data-k="del"]')
     pg.click('#kb .k[data-k="del"]')
 
     words = []

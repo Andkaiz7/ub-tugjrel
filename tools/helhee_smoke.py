@@ -84,8 +84,8 @@ def my_turn(pg, timeout=5000):
 
 
 def type_word(pg, w):
-    assert pg.evaluate('Helhee.state().input') == w[0], (pg.evaluate('Helhee.state().input'), w)
-    for ch in w[1:]:
+    assert pg.evaluate('Helhee.state().input') == '', (pg.evaluate('Helhee.state().input'), w)
+    for ch in w:
         pg.click('#kb .k[data-k="%s"]' % ch)
     assert pg.evaluate('Helhee.state().input') == w
 
@@ -124,7 +124,8 @@ def main_flow(b):
     assert s['mode'] == 'solo' and s['lives'] == 3 and s['score'] == 0 and s['chain'] == 1, s
     first = pg.evaluate('Helhee.run().chain[0].w')
     assert pg.evaluate('w => !!Helhee.dict().top.set[w]', first), 'bot opens with a common word'
-    assert s['input'] == s['letter'] == pg.evaluate('HelheeCore.reqLetter(Helhee.run().chain[0].w)')
+    assert s['input'] == '' and s['letter'] == pg.evaluate('HelheeCore.reqLetter(Helhee.run().chain[0].w)')
+    assert 'ghost' in pg.get_attribute('#inp .tile', 'class')
     assert pg.evaluate("Helhee.dict().full.by['ө'].length > 0 && Helhee.dict().full.by['ү'].length > 0")
     keys = pg.evaluate("[...document.querySelectorAll('#kb .k[data-k]')].map(k => k.dataset.k).filter(k => k.length === 1)")
     assert len(keys) == 35 and set(keys) == set(pg.evaluate('HelheeCore.LETTERS')), keys
@@ -136,7 +137,11 @@ def main_flow(b):
 
     letter = s['letter']
     pg.click('#kb .k[data-k="del"]')
-    assert st(pg)['input'] == letter, 'the prefilled letter stays'
+    assert st(pg)['input'] == '', 'nothing to delete before typing'
+    pg.click('#kb .k[data-k="%s"]' % letter)
+    assert st(pg)['input'] == letter, 'typing the required letter is not doubled'
+    pg.click('#kb .k[data-k="del"]')
+    assert st(pg)['input'] == ''
     pg.click('#kb .k[data-k="ъ"]')
     pg.click('#kb .k[data-k="ъ"]')
     pg.click('#kb .k[data-k="ok"]')
@@ -145,8 +150,8 @@ def main_flow(b):
     s = st(pg)
     assert s['lives'] == 3 and s['phase'] == 'me' and s['chain'] == 1, s
     used = pg.evaluate("() => { const R = Helhee.run(); const w = Helhee.dict().full.by[R.letter].find(x => !R.used[x] && x.length <= 6); R.used[w] = 1; return w; }")
-    pg.click('#kb .k[data-k="del"]')
-    pg.click('#kb .k[data-k="del"]')
+    for _ in range(3):
+        pg.click('#kb .k[data-k="del"]')
     type_word(pg, used)
     pg.click('#kb .k[data-k="ok"]')
     assert pg.text_content('#reason') == 'Аль хэдийн хэлсэн'
