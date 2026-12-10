@@ -11,8 +11,8 @@
   ],
   "genre": "strategy",
   "max_players": 2,
-  "is_published": false,
-  "visibility": "private",
+  "is_published": true,
+  "visibility": "public",
   "realtime": {
     "connection_mode": "platform",
     "connection_transport": "websocket"
