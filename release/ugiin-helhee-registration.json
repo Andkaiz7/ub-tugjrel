@@ -1,0 +1,24 @@
+{
+  "name": "Үгийн хэлхээ",
+  "description": "Өмнөх үгийн сүүлийн үсгээр шинэ үг хэлж хэлхээгээ уртасга! Ээлж бүр 15 секунд. Ботын эсрэг оноо цуглуул эсвэл найзтайгаа 1v1 тулалд.",
+  "service_type": "game",
+  "cost": 0,
+  "tags": [
+    "game",
+    "multiplayer",
+    "word",
+    "mongolian"
+  ],
+  "genre": "strategy",
+  "max_players": 2,
+  "is_published": false,
+  "visibility": "private",
+  "realtime": {
+    "connection_mode": "platform",
+    "connection_transport": "websocket"
+  },
+  "leaderboard": {
+    "enabled": true,
+    "order": "desc"
+  }
+}
