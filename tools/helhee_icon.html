@@ -8,85 +8,26 @@ const H = 512;
 const FONT_STACK = '900 %dpx ".SF NS Rounded", ".SF Compact Rounded", ui-rounded, "Arial Rounded MT Bold", "Helvetica Neue", sans-serif';
 
 const bg = g.createLinearGradient(0, 0, W * 0.85, H);
-bg.addColorStop(0, '#090e68');
-bg.addColorStop(0.5, '#1323bc');
-bg.addColorStop(1, '#070b58');
+bg.addColorStop(0, '#1a5966');
+bg.addColorStop(0.5, '#103a44');
+bg.addColorStop(1, '#0a2229');
 g.fillStyle = bg;
 g.fillRect(0, 0, W, H);
 
-const sweep = g.createRadialGradient(340, 140, 20, 280, 220, 390);
-sweep.addColorStop(0, 'rgba(46, 82, 255, 0.58)');
-sweep.addColorStop(0.6, 'rgba(24, 46, 205, 0.24)');
-sweep.addColorStop(1, 'rgba(5, 8, 56, 0.45)');
+const sweep = g.createRadialGradient(256, 200, 20, 256, 240, 380);
+sweep.addColorStop(0, 'rgba(255, 150, 90, 0.20)');
+sweep.addColorStop(0.6, 'rgba(255, 150, 90, 0.05)');
+sweep.addColorStop(1, 'rgba(4, 14, 18, 0.35)');
 g.fillStyle = sweep;
 g.fillRect(0, 0, W, H);
 
 const vig = g.createRadialGradient(256, 256, 175, 256, 256, 370);
 vig.addColorStop(0, 'rgba(0,0,0,0)');
-vig.addColorStop(1, 'rgba(3,5,40,0.45)');
+vig.addColorStop(1, 'rgba(3,12,15,0.5)');
 g.fillStyle = vig;
 g.fillRect(0, 0, W, H);
 
-const stars = [
-  [34, 96, 2.1, 0.82], [68, 148, 1.5, 0.55], [444, 152, 1.8, 0.75],
-  [478, 102, 2.2, 0.85], [32, 260, 1.4, 0.5], [478, 272, 1.6, 0.6],
-  [26, 488, 1.8, 0.65], [134, 486, 1.4, 0.55], [386, 486, 1.6, 0.6],
-  [486, 482, 1.9, 0.75], [194, 28, 1.5, 0.68], [320, 26, 1.5, 0.7],
-  [88, 22, 1.7, 0.6], [422, 22, 1.5, 0.65], [22, 355, 1.5, 0.55],
-  [490, 360, 1.5, 0.55], [256, 492, 1.6, 0.55], [186, 476, 1.2, 0.45],
-  [330, 476, 1.3, 0.5], [202, 166, 1.2, 0.45], [316, 164, 1.3, 0.45]
-];
-for (const [x, y, r, a] of stars) {
-  g.fillStyle = 'rgba(255,255,255,' + a + ')';
-  g.beginPath();
-  g.arc(x, y, r, 0, Math.PI * 2);
-  g.fill();
-}
 
-function sparkle(x, y, size, alpha) {
-  g.save();
-  g.translate(x, y);
-  g.fillStyle = 'rgba(255,255,255,' + alpha + ')';
-  g.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    g.lineTo(Math.cos(a) * size, Math.sin(a) * size);
-    g.lineTo(Math.cos(a + Math.PI / 4) * size * 0.28, Math.sin(a + Math.PI / 4) * size * 0.28);
-  }
-  g.closePath();
-  g.fill();
-  g.restore();
-}
-
-function snowflake(x, y, r, alpha) {
-  g.save();
-  g.translate(x, y);
-  g.strokeStyle = 'rgba(225,240,255,' + alpha + ')';
-  g.lineWidth = Math.max(1.8, r * 0.17);
-  g.lineCap = 'round';
-  for (let i = 0; i < 6; i++) {
-    g.save();
-    g.rotate((i * Math.PI) / 3);
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(0, -r);
-    g.moveTo(0, -r * 0.55);
-    g.lineTo(-r * 0.28, -r * 0.78);
-    g.moveTo(0, -r * 0.55);
-    g.lineTo(r * 0.28, -r * 0.78);
-    g.stroke();
-    g.restore();
-  }
-  g.restore();
-}
-
-snowflake(48, 182, 15, 0.74);
-snowflake(464, 184, 14, 0.72);
-snowflake(42, 474, 11, 0.52);
-snowflake(470, 474, 11, 0.55);
-sparkle(40, 122, 7, 0.85);
-sparkle(474, 128, 6.5, 0.8);
-sparkle(256, 478, 6.5, 0.75);
 
 function wireY(x) {
   const t = x / W;
@@ -94,7 +35,7 @@ function wireY(x) {
 }
 
 g.save();
-g.strokeStyle = 'rgba(3, 6, 45, 0.58)';
+g.strokeStyle = 'rgba(2, 10, 12, 0.55)';
 g.lineWidth = 7;
 g.lineCap = 'round';
 g.beginPath();
@@ -105,7 +46,7 @@ for (let x = -10; x <= W + 10; x += 8) {
 }
 g.stroke();
 
-g.strokeStyle = '#9bb8ff';
+g.strokeStyle = 'rgba(255, 243, 223, 0.6)';
 g.lineWidth = 4.5;
 g.beginPath();
 for (let x = -10; x <= W + 10; x += 8) {
@@ -117,18 +58,18 @@ g.stroke();
 g.restore();
 
 const beads = [
-  [54, '#ffe787'], [194, '#ffd0b8'], [318, '#a6ffe3'], [458, '#ffe787']
+  [54, '#fff3df'], [194, '#ff8552'], [318, '#fff3df'], [458, '#ff8552']
 ];
 for (const [bx, bcol] of beads) {
   const by = wireY(bx);
   const bglow = g.createRadialGradient(bx, by + 5, 1, bx, by + 5, 16);
-  bglow.addColorStop(0, 'rgba(255, 244, 185, 0.75)');
-  bglow.addColorStop(1, 'rgba(255, 244, 185, 0)');
+  bglow.addColorStop(0, 'rgba(255, 200, 160, 0.55)');
+  bglow.addColorStop(1, 'rgba(255, 200, 160, 0)');
   g.fillStyle = bglow;
   g.beginPath();
   g.arc(bx, by + 5, 16, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#132070';
+  g.fillStyle = '#22303a';
   g.beginPath();
   g.roundRect(bx - 4, by - 1, 8, 6, 2);
   g.fill();
@@ -139,9 +80,9 @@ for (const [bx, bcol] of beads) {
 }
 
 const tiles = [
-  { ch: 'Т', dx: 0, x: 132, tilt: -0.1, top: '#fff2a6', mid: '#f9d54a', bot: '#eba91d', glow: 'rgba(249, 213, 74, 0.56)', border: '#ffe985' },
-  { ch: 'А', dx: 0, x: 256, tilt: 0.025, top: '#ffb3a8', mid: '#ff6f61', bot: '#df453c', glow: 'rgba(255, 111, 97, 0.56)', border: '#ff9b91' },
-  { ch: 'Г', dx: 2, x: 380, tilt: 0.1, top: '#b2fce4', mid: '#4ae3b5', bot: '#1eb98a', glow: 'rgba(74, 227, 181, 0.54)', border: '#8ef5d6' }
+  { ch: 'Т', dx: 0, x: 132, tilt: -0.1, top: '#fffbf2', mid: '#fff3df', bot: '#e2cfae', glow: 'rgba(255, 243, 223, 0.30)', border: '#fffaf0', ink: '#22303a' },
+  { ch: 'А', dx: 0, x: 256, tilt: 0.025, top: '#ffb28f', mid: '#ff8552', bot: '#d9602f', glow: 'rgba(255, 133, 82, 0.55)', border: '#ffa47c', ink: '#ffffff' },
+  { ch: 'Г', dx: 2, x: 380, tilt: 0.1, top: '#fffbf2', mid: '#fff3df', bot: '#e2cfae', glow: 'rgba(255, 243, 223, 0.30)', border: '#fffaf0', ink: '#22303a' }
 ];
 
 for (const tile of tiles) {
@@ -163,24 +104,24 @@ for (const tile of tiles) {
   g.translate(tile.x, wy);
   g.rotate(tile.tilt);
 
-  g.strokeStyle = '#d7e4ff';
+  g.strokeStyle = '#fff3df';
   g.lineWidth = 3.5;
   g.beginPath();
   g.moveTo(0, 0);
   g.lineTo(0, 17);
   g.stroke();
 
-  g.fillStyle = '#132070';
+  g.fillStyle = '#22303a';
   g.beginPath();
   g.roundRect(-14, 11, 28, 16, 5);
   g.fill();
-  g.fillStyle = '#3348b5';
+  g.fillStyle = '#3b4f58';
   g.beginPath();
   g.roundRect(-10, 13, 20, 6, 3);
   g.fill();
 
   const ty = 22;
-  g.fillStyle = 'rgba(4, 7, 50, 0.54)';
+  g.fillStyle = 'rgba(2, 10, 12, 0.55)';
   g.beginPath();
   g.roundRect(-half + 2, ty + 7, size, size, 20);
   g.fill();
@@ -205,7 +146,7 @@ for (const tile of tiles) {
   g.roundRect(-half + 8, ty + 6, size - 16, 15, 7.5);
   g.fill();
 
-  g.fillStyle = '#081058';
+  g.fillStyle = tile.ink;
   g.font = FONT_STACK.replace('%d', '55');
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -229,24 +170,24 @@ function drawTitle(text, y, maxW, startSize) {
   for (let s = 14; s >= 2; s -= 2) {
     const dx = Math.round(s * 0.25);
     g.lineWidth = 20;
-    g.strokeStyle = '#040738';
+    g.strokeStyle = '#061418';
     g.strokeText(text, W / 2 + dx, y + s);
-    g.fillStyle = '#040738';
+    g.fillStyle = '#061418';
     g.fillText(text, W / 2 + dx, y + s);
   }
 
   g.lineWidth = 15;
-  g.strokeStyle = '#091268';
+  g.strokeStyle = '#0d252b';
   g.strokeText(text, W / 2, y);
 
   g.lineWidth = 4;
-  g.strokeStyle = '#ffffff';
+  g.strokeStyle = '#fffaf0';
   g.strokeText(text, W / 2, y);
 
   const tg = g.createLinearGradient(0, y - size * 0.85, 0, y + 6);
-  tg.addColorStop(0, '#ffffff');
-  tg.addColorStop(0.75, '#ffffff');
-  tg.addColorStop(1, '#dce8ff');
+  tg.addColorStop(0, '#fffaf0');
+  tg.addColorStop(0.75, '#fff3df');
+  tg.addColorStop(1, '#f1dcb8');
   g.fillStyle = tg;
   g.fillText(text, W / 2, y);
   g.restore();
