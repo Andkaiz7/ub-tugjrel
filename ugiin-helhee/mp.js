@@ -133,6 +133,7 @@
     return H.avatar(id, nameOf(id), infos[id] && infos[id].avatar);
   }
   function mine() { return !!M && M.seats.indexOf(me) >= 0; }
+  function myDeadline() { return Math.max(S.deadline, turnSeenAt + C.turnMs(S.chain.length)); }
   function other(id) { return M ? M.seats[M.seats.indexOf(id) ^ 1] : null; }
   function gone(id) { return id !== me && !present[id] && !!leftAt[id] && now() - leftAt[id] >= GRACE_MS; }
 
@@ -388,6 +389,7 @@
     }
     if (type === 'leave' && by !== hostId && by !== d.id) return false;
     if (type !== 'word' && type !== 'timeout' && type !== 'leave') return false;
+    if (type === 'timeout' && by !== me && S && S.phase === 'play' && S.seats[S.turn] === me && now() < myDeadline() + 5000) return false;
     var data = type === 'word' ? { w: d.w } : type === 'timeout' ? { seat: d.seat, auto: d.auto === true } : { id: d.id };
     var before = S;
     next = C.reduce(x.full, x.top, S, { type: type, by: by, at: num(d.at), data: data });
@@ -468,7 +470,7 @@
     var active = S.seats[S.turn];
     var mineT = active === me;
     H.view.turn({
-      mine: mineT, letter: S.letter, deadline: S.deadline + (mineT ? credit : 0), total: C.turnMs(S.chain.length),
+      mine: mineT, letter: S.letter, deadline: mineT ? myDeadline() + credit : S.deadline, total: C.turnMs(S.chain.length),
       label: mineT ? t('yourTurn') : t('theirTurn').replace('%s', nameOf(active)), wait: !mineT
     });
     if (sending) H.view.busy(true);
@@ -764,7 +766,7 @@
     if (S && M && S.phase === 'play' && mine() && !M.done && !behind()) {
       var tk = turnKey;
       if (S.seats[S.turn] === me) {
-        if (!downAt && !sending && n >= S.deadline + credit && !sent[tk]) {
+        if (!downAt && !sending && n >= myDeadline() + credit && !sent[tk]) {
           sent[tk] = 1;
           send('timeout', { m: M.m, seat: S.turn, at: n }, function () { delete sent[tk]; });
         }
