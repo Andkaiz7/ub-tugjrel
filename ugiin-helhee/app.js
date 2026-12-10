@@ -64,7 +64,7 @@
   var MAX_LEN = 24;
   var RING = 289.03;
   var FAST_MS = 1500;
-  var AV = [['#7ab8ff', '#2556d8'], ['#ff8fb3', '#d6246e'], ['#ffc46b', '#e07a00'], ['#63e6a8', '#0e8f68'], ['#c79bff', '#7a2fd0'], ['#5fd4f4', '#1767c9']];
+  var AV = [['#ff8552', '#d9602f'], ['#ffc457', '#c98218'], ['#5be3b0', '#1d8f6b'], ['#ff6b6b', '#c93b4b'], ['#7fc8c8', '#2a7882'], ['#e0a899', '#a65c4e']];
   var SFX = {
     ok: { type: 'triangle', vol: 0.2, notes: [[784, 0, 0.12], [1175, 0.08, 0.2]] },
     bad: { type: 'square', vol: 0.07, notes: [[220, 0, 0.14], [165, 0.11, 0.22]] },
@@ -423,7 +423,7 @@
     V.wait = !!o.wait;
     V.busy = false;
     if (V.mine !== mineBefore || V.letter !== letterBefore || V.deadline !== deadlineBefore) {
-      V.inp = V.mine && V.letter ? [V.letter] : [];
+      V.inp = [];
       V.lastSec = -1;
     }
     renderTurn();
@@ -447,7 +447,7 @@
     var avail = Math.min(root.innerWidth || 390, 520) - 24;
     var size = Math.max(18, Math.min(42, Math.floor(avail / Math.max(1, n)) - 4));
     list.forEach(function (ch, i) {
-      var s = el('span', 'tile' + (i === 0 && V.letter && ch === V.letter ? ' y' : ''), up(ch));
+      var s = el('span', 'tile' + (i === 0 && V.letter && ch === V.letter ? ' y' : '') + (V.inp.length ? '' : ' ghost'), up(ch));
       s.style.setProperty('--ts', size + 'px');
       box.appendChild(s);
     });
@@ -485,9 +485,9 @@
     if (k === 'ok') { submitInput(); return; }
     if (!canType()) return;
     if (k === 'del') {
-      if (V.inp.length > 1) V.inp.pop();
+      if (V.inp.length) V.inp.pop();
     } else if (V.inp.length < MAX_LEN && LETTERS.indexOf(k) >= 0) {
-      if (!V.inp.length && V.letter) V.inp.push(V.letter);
+      if (!V.inp.length && V.letter && k !== V.letter) V.inp.push(V.letter);
       V.inp.push(k);
     }
     renderInput();
@@ -1276,19 +1276,6 @@
     }
     emit('lang', lang);
   }
-  function makeSky() {
-    var sky = $('sky');
-    var n = Math.round(Math.min(90, Math.max(40, ((root.innerWidth || 390) * (root.innerHeight || 844)) / 6000)));
-    var r = Math.random;
-    for (var i = 0; i < n; i++) {
-      var s = el('i', r() < 0.18 ? 'b' : '');
-      s.style.left = (r() * 100).toFixed(2) + '%';
-      s.style.top = (r() * 100).toFixed(2) + '%';
-      s.style.animationDuration = (6 + r() * 7).toFixed(1) + 's';
-      s.style.animationDelay = (-r() * 12).toFixed(1) + 's';
-      sky.appendChild(s);
-    }
-  }
   function tick() {
     var n = now();
     if (R && !R.over) soloTick(n);
@@ -1351,7 +1338,6 @@
     if (started) return;
     started = true;
     buildDicts();
-    makeSky();
     bind();
     applyHost();
     loadPrefs();
